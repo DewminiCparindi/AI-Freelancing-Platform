@@ -1,0 +1,159 @@
+
+Table Roles {
+  RoleID int [pk, increment]
+  RoleName varchar(50) [not null, unique]
+}
+
+Table Users {
+  UserID int [pk, increment]
+  RoleID int [not null]
+  FullName varchar(100) [not null]
+  Email varchar(255) [not null, unique]
+  PasswordHash varchar(255) [not null]
+  AccountStatus varchar(20)
+}
+
+Table Freelancers {
+  FreelancerID int [pk, increment]
+  UserID int [not null, unique]
+  Biography varchar(500)
+  HourlyRate decimal(10,2)
+  ExperienceYears int
+}
+
+Table Clients {
+  ClientID int [pk, increment]
+  UserID int [not null, unique]
+  OrganizationName varchar(100)
+  ContactNumber varchar(20)
+}
+
+Table Skills {
+  SkillID int [pk, increment]
+  SkillName varchar(100) [not null, unique]
+  Description varchar(255)
+}
+
+Table Freelancer_Skills {
+  FreelancerID int [not null]
+  SkillID int [not null]
+  ProficiencyLevel varchar(50)
+
+  indexes {
+    (FreelancerID, SkillID) [pk]
+  }
+}
+
+Table AI_Services {
+  ServiceID int [pk, increment]
+  ServiceName varchar(100) [not null]
+  Description varchar(255)
+}
+
+Table Freelancer_Services {
+  FreelancerID int [not null]
+  ServiceID int [not null]
+  ServicePrice decimal(10,2)
+
+  indexes {
+    (FreelancerID, ServiceID) [pk]
+  }
+}
+
+Table Projects {
+  ProjectID int [pk, increment]
+  ClientID int [not null]
+  Title varchar(255) [not null]
+  Description varchar(1000)
+  Budget decimal(12,2)
+  PostedDate date
+  Deadline date
+  ProjectStatus varchar(20)
+}
+
+Table Project_Requirements {
+  RequirementID int [pk, increment]
+  ProjectID int [not null]
+  SkillID int [not null]
+  Description varchar(255)
+}
+
+Table Proposals {
+  ProposalID int [pk, increment]
+  ProjectID int [not null]
+  FreelancerID int [not null]
+  ProposedAmount decimal(12,2)
+  ProposalDescription varchar(1000)
+  SubmittedDate date
+  ProposalStatus varchar(20)
+}
+
+Table Assignments {
+  AssignmentID int [pk, increment]
+  ProposalID int [not null, unique]
+  AgreedAmount decimal(12,2)
+  StartDate date
+  EndDate date
+  AssignmentStatus varchar(20)
+  PaymentStatus varchar(20)
+}
+
+Table Payments {
+  PaymentID int [pk, increment]
+  AssignmentID int [not null]
+  Amount decimal(12,2)
+  PaymentDate datetime
+  PaymentMethod varchar(20)
+  PaymentStatus varchar(20)
+  TransactionReference varchar(100)
+}
+
+Table Reviews {
+  ReviewID int [pk, increment]
+  AssignmentID int [not null]
+  ReviewerID int [not null]
+  RevieweeID int [not null]
+  Rating int [not null]
+  Comment varchar(1000)
+  ReviewDate datetime
+}
+
+Table Complaints {
+  ComplaintID int [pk, increment]
+  UserID int [not null]
+  AssignmentID int [not null]
+  Description varchar(1000)
+  ComplaintDate datetime
+  ComplaintStatus varchar(20)
+}
+
+// Relationships
+
+Ref: Roles.RoleID < Users.RoleID
+
+Ref: Users.UserID - Freelancers.UserID
+Ref: Users.UserID - Clients.UserID
+
+Ref: Freelancers.FreelancerID < Freelancer_Skills.FreelancerID
+Ref: Skills.SkillID < Freelancer_Skills.SkillID
+
+Ref: Freelancers.FreelancerID < Freelancer_Services.FreelancerID
+Ref: AI_Services.ServiceID < Freelancer_Services.ServiceID
+
+Ref: Clients.ClientID < Projects.ClientID
+
+Ref: Projects.ProjectID < Project_Requirements.ProjectID
+Ref: Skills.SkillID < Project_Requirements.SkillID
+
+Ref: Projects.ProjectID < Proposals.ProjectID
+Ref: Freelancers.FreelancerID < Proposals.FreelancerID
+
+Ref: Proposals.ProposalID - Assignments.ProposalID
+
+Ref: Assignments.AssignmentID < Payments.AssignmentID
+Ref: Assignments.AssignmentID < Reviews.AssignmentID
+Ref: Assignments.AssignmentID < Complaints.AssignmentID
+
+Ref: Users.UserID < Reviews.ReviewerID
+Ref: Users.UserID < Reviews.RevieweeID
+Ref: Users.UserID < Complaints.UserID
