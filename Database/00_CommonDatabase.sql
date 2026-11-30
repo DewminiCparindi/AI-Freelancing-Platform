@@ -1,3 +1,8 @@
+IF DB_ID('AIFreelanceDB') IS NULL
+BEGIN
+    CREATE DATABASE AIFreelanceDB;
+END;
+
 USE AIFreelanceDB;
 
 CREATE TABLE Roles(
@@ -36,7 +41,7 @@ CREATE TABLE Freelancers(
    HourlyRate DECIMAL(10,2),
    ExperienceYears INT,
 
-   CONSTRAINT FK_Freelancres_Users
+   CONSTRAINT FK_Freelancers_Users
        FOREIGN KEY(UserID)REFERENCES Users(UserID)
 );
 
@@ -55,7 +60,7 @@ CREATE TABLE Freelancer_Skills(
    SkillID INT NOT NULL,
    ProficiencyLevel VARCHAR(50),
 
-   CONSTRAINT PK_Freenlcer_Skills
+   CONSTRAINT PK_Freelancer_Skills
        PRIMARY KEY(FreelancerID,SkillID),
    
    CONSTRAINT FK_Freelancer_Skills_Freelancers
@@ -123,7 +128,7 @@ CREATE TABLE Proposals (
         FOREIGN KEY (FreelancerID) REFERENCES Freelancers(FreelancerID)
 );
 
-CREATE TABLE Assignmets(
+CREATE TABLE Assignments(
    AssignmentID INT IDENTITY(1,1) PRIMARY KEY,
    ProposalID INT NOT NULL UNIQUE,
    AgreedAmount DECIMAL(12,2),
@@ -146,7 +151,7 @@ CREATE TABLE Payments(
     TransactionReference VARCHAR(100),
 
     CONSTRAINT FK_Payments_Assignments
-       FOREIGN KEY (AssignmentID) REFERENCES Assignmets(AssignmentID)
+       FOREIGN KEY (AssignmentID) REFERENCES Assignments(AssignmentID)
 );
 
 CREATE TABLE Reviews(
@@ -159,7 +164,7 @@ CREATE TABLE Reviews(
     ReviewDate DATETIME,
 
     CONSTRAINT FK_Reviews_Assignments
-        FOREIGN KEY (AssignmentID) REFERENCES Assignmets(AssignmentID),
+        FOREIGN KEY (AssignmentID) REFERENCES Assignments(AssignmentID),
 
     CONSTRAINT FK_Reviews_Reviewer
         FOREIGN KEY (ReviewerID) REFERENCES Users(UserID),
@@ -180,8 +185,122 @@ CREATE TABLE Complaints(
         FOREIGN KEY (UserID) REFERENCES Users(UserID),
 
     CONSTRAINT FK_Complaints_Assignments
-        FOREIGN KEY (AssignmentID) REFERENCES Assignmets(AssignmentID)
+        FOREIGN KEY (AssignmentID) REFERENCES Assignments(AssignmentID)
 );
 
 
+-- CHECK Constraints
 
+ALTER TABLE Freelancers
+ADD CONSTRAINT CK_Freelancers_HourlyRate
+CHECK (HourlyRate >= 0);
+
+
+ALTER TABLE Freelancers
+ADD CONSTRAINT CK_Freelancers_ExperienceYears
+CHECK (ExperienceYears >= 0);
+
+
+ALTER TABLE Projects
+ADD CONSTRAINT CK_Projects_Budget
+CHECK (Budget >= 0);
+
+
+
+ALTER TABLE Proposals
+ADD CONSTRAINT CK_Proposals_ProposedAmount
+CHECK (ProposedAmount >= 0);
+
+
+ALTER TABLE Assignments
+ADD CONSTRAINT CK_Assignments_AgreedAmount
+CHECK (AgreedAmount >= 0);
+
+
+ALTER TABLE Payments
+ADD CONSTRAINT CK_Payments_Amount
+CHECK (Amount >= 0);
+
+ALTER TABLE Reviews
+ADD CONSTRAINT CK_Reviews_Rating
+CHECK (Rating BETWEEN 1 AND 5);
+
+ALTER TABLE Reviews
+ADD CONSTRAINT CK_Reviews_SelfReview
+CHECK (ReviewerID <> RevieweeID);
+
+
+ALTER TABLE Freelancer_Services
+ADD CONSTRAINT CK_Freelancer_Services_ServicePrice
+CHECK (ServicePrice >= 0);
+
+
+ALTER TABLE Projects
+ADD CONSTRAINT CK_Projects_Dates
+CHECK (Deadline >= PostedDate);
+
+
+ALTER TABLE Assignments
+ADD CONSTRAINT CK_Assignments_Dates
+CHECK (EndDate >= StartDate);
+
+
+-- DEFAULT Constraints
+
+USE AIFreelanceDB;
+
+
+ALTER TABLE Users
+ADD CONSTRAINT DF_Users_AccountStatus
+DEFAULT 'Active' FOR AccountStatus;
+
+
+ALTER TABLE Projects
+ADD CONSTRAINT DF_Projects_ProjectStatus
+DEFAULT 'Open' FOR ProjectStatus;
+
+
+
+ALTER TABLE Proposals
+ADD CONSTRAINT DF_Proposals_ProposalStatus
+DEFAULT 'Pending' FOR ProposalStatus;
+
+
+
+ALTER TABLE Complaints
+ADD CONSTRAINT DF_Complaints_ComplaintStatus
+DEFAULT 'Pending' FOR ComplaintStatus;
+
+ALTER TABLE Assignments
+ADD CONSTRAINT DF_Assignments_AssignmentStatus
+DEFAULT 'Pending' FOR AssignmentStatus;
+
+
+ALTER TABLE Assignments
+ADD CONSTRAINT DF_Assignments_PaymentStatus
+DEFAULT 'Pending' FOR PaymentStatus;
+
+
+ALTER TABLE Payments
+ADD CONSTRAINT DF_Payments_PaymentStatus
+DEFAULT 'Pending' FOR PaymentStatus;
+
+
+ALTER TABLE Projects
+ADD CONSTRAINT DF_Projects_PostedDate
+DEFAULT GETDATE() FOR PostedDate;
+
+
+ALTER TABLE Proposals
+ADD CONSTRAINT DF_Proposals_SubmittedDate
+DEFAULT GETDATE() FOR SubmittedDate;
+
+
+ALTER TABLE Reviews
+ADD CONSTRAINT DF_Reviews_ReviewDate
+DEFAULT GETDATE() FOR ReviewDate;
+
+
+ALTER TABLE Complaints
+ADD CONSTRAINT DF_Complaints_ComplaintDate
+DEFAULT GETDATE() FOR ComplaintDate;
