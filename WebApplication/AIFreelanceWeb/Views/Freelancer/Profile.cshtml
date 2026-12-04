@@ -1,0 +1,135 @@
+@model AIFreelanceWeb.Models.FreelancerProfileViewModel
+
+@{
+    ViewData["Title"] = "My Freelancer Profile";
+}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body p-4">
+
+                    <h2 class="text-center mb-4">
+                        My Freelancer Profile
+                    </h2>
+
+                    @if (TempData["ProfileSuccess"] != null)
+                    {
+                        <div class="alert alert-success">
+                            @TempData["ProfileSuccess"]
+                        </div>
+                    }
+
+                    <form asp-action="Profile" method="post">
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label asp-for="FullName"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="FullName"
+                                   class="form-control" />
+
+                            <span asp-validation-for="FullName"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label asp-for="Email"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="Email"
+                                   class="form-control"
+                                   readonly />
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label asp-for="Biography"
+                                   class="form-label">
+                            </label>
+
+                            <textarea asp-for="Biography"
+                                      class="form-control"
+                                      rows="4">
+                            </textarea>
+
+                            <span asp-validation-for="Biography"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <label asp-for="HourlyRate"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="HourlyRate"
+                                   class="form-control"
+                                   type="number"
+                                   step="0.01" />
+
+                            <span asp-validation-for="HourlyRate"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <div class="mb-4">
+
+                            <label asp-for="ExperienceYears"
+                                   class="form-label">
+                            </label>
+
+                            <input asp-for="ExperienceYears"
+                                   class="form-control"
+                                   type="number" />
+
+                            <span asp-validation-for="ExperienceYears"
+                                  class="text-danger">
+                            </span>
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            Update Profile
+                        </button>
+
+                    </form>
+
+                    <div class="text-center mt-3">
+
+                        <a asp-controller="Freelancer"
+                           asp-action="Dashboard">
+                            Back to Dashboard
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
