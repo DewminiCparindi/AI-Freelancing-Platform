@@ -1,0 +1,94 @@
+@{
+    ViewData["Title"] = "Freelancer Dashboard";
+}
+
+<section>
+
+    <div class="welcome-banner">
+
+        <p class="eyebrow">FREELANCER WORKSPACE</p>
+
+        <h1>
+            Welcome back, @User.Identity?.Name!
+        </h1>
+
+        <p>
+            Manage your professional profile,
+            AI skills and freelance expertise.
+        </p>
+
+    </div>
+
+    <div class="page-heading">
+
+        <h1>Your Workspace</h1>
+
+        <p>
+            Manage your account and professional information.
+        </p>
+
+    </div>
+
+    <div class="dashboard-grid">
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                ♙
+            </div>
+
+            <h3>My Profile</h3>
+
+            <p>
+                Update your biography, hourly rate
+                and professional experience.
+            </p>
+
+            <a asp-controller="FreelancerAccount"
+               asp-action="Profile"
+               class="btn btn-primary">
+
+                Manage Profile
+
+            </a>
+
+        </div>
+
+        <div class="feature-card">
+
+            <div class="feature-icon">
+                ✦
+            </div>
+
+            <h3>My AI Skills</h3>
+
+            <p>
+                Add your AI skills and showcase
+                your professional proficiency.
+            </p>
+
+            <a asp-controller="FreelancerAccount"
+               asp-action="Skills"
+               class="btn btn-primary">
+
+                Manage Skills
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="panel mt-4" style="margin-top:25px;">
+
+        <h3>Account Overview</h3>
+
+        <p class="text-muted">
+            Your freelancer account is active.
+            Keep your professional information
+            updated to maintain an accurate profile.
+        </p>
+
+    </div>
+
+</section>

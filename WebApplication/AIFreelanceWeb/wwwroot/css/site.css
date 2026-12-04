@@ -1,0 +1,478 @@
+/* ======================================
+   AI FREELANCING PLATFORM
+   MODERN DARK THEME
+====================================== */
+
+:root {
+    --background: #0B1120;
+    --surface: #111827;
+    --card: #172033;
+    --input: #0F172A;
+    --primary: #3B82F6;
+    --secondary: #06B6D4;
+    --text: #F8FAFC;
+    --muted: #94A3B8;
+    --border: #293548;
+    --success: #10B981;
+    --danger: #EF4444;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--background);
+    color: var(--text);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+/* NAVIGATION */
+
+.site-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 16px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.brand {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
+}
+
+    .brand span {
+        color: var(--secondary);
+    }
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+    .nav-links a {
+        color: var(--muted);
+        text-decoration: none;
+        transition: 0.2s;
+    }
+
+        .nav-links a:hover {
+            color: var(--secondary);
+        }
+
+.nav-logout {
+    display: inline;
+    margin: 0;
+}
+
+    .nav-logout button {
+        background: transparent;
+        border: none;
+        color: var(--danger);
+        cursor: pointer;
+        font-size: 15px;
+    }
+
+.menu-toggle {
+    display: none;
+}
+
+/* MAIN CONTENT */
+
+.page-shell {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 55px 25px;
+    flex: 1;
+}
+
+.page-narrow {
+    max-width: 720px;
+}
+
+.page-heading {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+    .page-heading h1 {
+        font-size: 34px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: var(--text);
+    }
+
+    .page-heading p {
+        color: var(--muted);
+    }
+
+.eyebrow {
+    color: var(--secondary) !important;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* CARDS */
+
+.panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 35px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.18);
+}
+
+.feature-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 30px;
+    transition: 0.25s;
+    height: 100%;
+}
+
+    .feature-card:hover {
+        border-color: var(--secondary);
+        transform: translateY(-4px);
+    }
+
+.feature-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(6, 182, 212, 0.12);
+    color: var(--secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    margin-bottom: 20px;
+}
+
+.feature-card h3 {
+    color: var(--text);
+    font-size: 20px;
+    margin-bottom: 10px;
+}
+
+.feature-card p {
+    color: var(--muted);
+}
+
+/* FORM ELEMENTS */
+
+.form-group {
+    margin-bottom: 22px;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text);
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--input);
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: 0.2s;
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .form-control::placeholder {
+        color: #64748B;
+    }
+
+    .form-control[readonly] {
+        background: #182338;
+        color: var(--muted);
+    }
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 20px;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+/* BUTTONS */
+
+.btn {
+    display: inline-block;
+    padding: 11px 22px;
+    border-radius: 9px;
+    border: none;
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    transition: 0.2s;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+    .btn-primary:hover {
+        background: #2563EB;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+.btn-secondary {
+    background: #273449;
+    color: var(--text);
+}
+
+    .btn-secondary:hover {
+        background: #34445E;
+        color: white;
+    }
+
+.btn-success {
+    background: var(--success);
+    color: white;
+}
+
+.btn-block {
+    width: 100%;
+}
+
+/* AUTHENTICATION */
+
+.auth-card {
+    max-width: 480px;
+    margin: auto;
+}
+
+.auth-footer {
+    text-align: center;
+    border-top: 1px solid var(--border);
+    margin-top: 25px;
+    padding-top: 20px;
+    color: var(--muted);
+}
+
+    .auth-footer a {
+        color: var(--secondary);
+        text-decoration: none;
+    }
+
+/* DASHBOARD */
+
+.welcome-banner {
+    background: linear-gradient(120deg, #172554, #164E63);
+    border: 1px solid #1E4B6D;
+    border-radius: 16px;
+    padding: 40px;
+    margin-bottom: 35px;
+}
+
+    .welcome-banner h1 {
+        font-size: 32px;
+        color: white;
+    }
+
+    .welcome-banner p {
+        color: #CBD5E1;
+    }
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+}
+
+/* SKILLS */
+
+.skill-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.skill-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    transition: 0.2s;
+}
+
+    .skill-card:hover {
+        border-color: var(--secondary);
+    }
+
+    .skill-card h3 {
+        color: var(--text);
+        font-size: 17px;
+    }
+
+.skill-description {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 10px 0 18px;
+}
+
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+    .form-check input {
+        width: 17px;
+        height: 17px;
+        accent-color: var(--primary);
+    }
+
+    .form-check label {
+        color: var(--text);
+        font-weight: 600;
+    }
+
+/* STATUS AND VALIDATION */
+
+.alert {
+    padding: 14px 18px;
+    border-radius: 9px;
+    margin-bottom: 20px;
+}
+
+.alert-success {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid var(--success);
+    color: #6EE7B7;
+}
+
+.validation-summary-errors,
+.field-validation-error {
+    color: #FCA5A5;
+    font-size: 13px;
+}
+
+.field-validation-valid {
+    display: none;
+}
+
+.validation-summary-errors ul {
+    padding-left: 20px;
+}
+
+.text-muted {
+    color: var(--muted);
+}
+
+/* FOOTER */
+
+.site-footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 20px;
+    text-align: center;
+    color: var(--muted);
+    margin-top: auto;
+}
+
+    .site-footer span {
+        color: var(--secondary);
+    }
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+
+    .nav-container {
+        flex-wrap: wrap;
+    }
+
+    .nav-links {
+        width: 100%;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .page-shell {
+        padding: 35px 18px;
+    }
+
+    .panel {
+        padding: 22px;
+    }
+
+    .dashboard-grid,
+    .skill-grid,
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .page-heading h1 {
+        font-size: 27px;
+    }
+
+    .welcome-banner {
+        padding: 25px;
+    }
+
+        .welcome-banner h1 {
+            font-size: 25px;
+        }
+    /* Centre registration and login cards */
+
+    .page-narrow {
+        width: 100%;
+        max-width: 720px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+}

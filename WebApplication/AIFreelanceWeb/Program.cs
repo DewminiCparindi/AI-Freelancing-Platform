@@ -1,9 +1,29 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using AIFreelanceWeb.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddSingleton<DatabaseConnection>();
+
+builder.Services.AddAuthentication(
+    CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Freelancer/Login";
+
+        options.AccessDeniedPath = "/Freelancer/Login";
+
+        options.Cookie.Name = "AIFreelance.Auth";
+
+        options.Cookie.HttpOnly = true;
+
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+
+        options.SlidingExpiration = true;
+    });
+
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -17,6 +37,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 
