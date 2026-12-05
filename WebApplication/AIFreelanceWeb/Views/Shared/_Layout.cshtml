@@ -1,0 +1,95 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - AI Freelance</title>
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+</head>
+
+<body>
+
+    <header class="site-header">
+
+        <div class="nav-container">
+
+            <a class="brand"
+               asp-controller="Home"
+               asp-action="Index">
+
+                AI<span>Freelance.</span>
+
+            </a>
+
+            <nav class="nav-links">
+
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Freelancer"
+                       asp-action="Dashboard">
+                        Dashboard
+                    </a>
+
+                    <a asp-controller="FreelancerAccount"
+                       asp-action="Profile">
+                        My Profile
+                    </a>
+
+                    <a asp-controller="FreelancerAccount"
+                       asp-action="Skills">
+                        My Skills
+                    </a>
+
+                    <form asp-controller="Freelancer"
+                          asp-action="Logout"
+                          method="post"
+                          class="nav-logout">
+
+                        <button type="submit">Logout</button>
+
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Freelancer"
+                       asp-action="Login">
+                        Login
+                    </a>
+
+                    <a asp-controller="Freelancer"
+                       asp-action="Register">
+                        Register
+                    </a>
+                }
+
+            </nav>
+
+        </div>
+
+    </header>
+
+    <main class="page-shell">
+
+        @RenderBody()
+
+    </main>
+
+    <footer class="site-footer">
+
+        © @DateTime.Now.Year
+
+        <span>AI Freelance</span>.
+
+        AI Projects & Services Platform.
+
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>
