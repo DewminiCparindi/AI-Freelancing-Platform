@@ -1,0 +1,191 @@
+@model AIFreelanceWeb.Models.FreelancerRegistrationViewModel
+
+@{
+    ViewData["Title"] = "Freelancer Registration";
+}
+
+<section class="page-narrow">
+
+    <div class="page-heading">
+
+        <p class="eyebrow">Join Our Community</p>
+
+        <h1>Create Your Account</h1>
+
+        <p>
+            Build your profile and showcase your AI expertise.
+        </p>
+
+    </div>
+
+    <div class="panel">
+
+        @if (ViewBag.Message != null)
+        {
+            <div class="alert alert-success">
+                @ViewBag.Message
+            </div>
+        }
+
+        <div asp-validation-summary="ModelOnly"
+             class="validation-summary-errors">
+        </div>
+
+        <form asp-controller="Freelancer"
+              asp-action="Register"
+              method="post">
+
+            <div class="form-grid">
+
+                <div class="form-group full-width">
+
+                    <label asp-for="FullName"
+                           class="form-label">
+                        Full Name
+                    </label>
+
+                    <input asp-for="FullName"
+                           class="form-control"
+                           placeholder="Enter your full name" />
+
+                    <span asp-validation-for="FullName"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <div class="form-group full-width">
+
+                    <label asp-for="Email"
+                           class="form-label">
+                        Email Address
+                    </label>
+
+                    <input asp-for="Email"
+                           class="form-control"
+                           placeholder="name@example.com" />
+
+                    <span asp-validation-for="Email"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="Password"
+                           class="form-label">
+                        Password
+                    </label>
+
+                    <input asp-for="Password"
+                           class="form-control"
+                           placeholder="Create password" />
+
+                    <span asp-validation-for="Password"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="ConfirmPassword"
+                           class="form-label">
+                        Confirm Password
+                    </label>
+
+                    <input asp-for="ConfirmPassword"
+                           class="form-control"
+                           placeholder="Confirm password" />
+
+                    <span asp-validation-for="ConfirmPassword"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <div class="form-group full-width">
+
+                    <label asp-for="Biography"
+                           class="form-label">
+                        Professional Biography
+                    </label>
+
+                    <textarea asp-for="Biography"
+                              class="form-control"
+                              placeholder="Tell clients about your expertise">
+                    </textarea>
+
+                    <span asp-validation-for="Biography"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="HourlyRate"
+                           class="form-label">
+                        Hourly Rate
+                    </label>
+
+                    <input asp-for="HourlyRate"
+                           class="form-control"
+                           type="number"
+                           step="0.01"
+                           placeholder="25.00" />
+
+                    <span asp-validation-for="HourlyRate"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="ExperienceYears"
+                           class="form-label">
+                        Experience Years
+                    </label>
+
+                    <input asp-for="ExperienceYears"
+                           class="form-control"
+                           type="number"
+                           placeholder="Years of experience" />
+
+                    <span asp-validation-for="ExperienceYears"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary btn-block">
+
+                Create Freelancer Account
+
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+
+            Already have an account?
+
+            <a asp-controller="Freelancer"
+               asp-action="Login">
+                Sign In
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,131 @@
+@model AIFreelanceWeb.Models.FreelancerSkillsViewModel
+
+@{
+    ViewData["Title"] = "My AI Skills";
+}
+
+<section>
+
+    <div class="page-heading">
+
+        <p class="eyebrow">PROFESSIONAL EXPERTISE</p>
+
+        <h1>My AI Skills</h1>
+
+        <p>
+            Select the AI technologies you specialize in
+            and define your proficiency level.
+        </p>
+
+    </div>
+
+    <div class="panel">
+
+        @if (TempData["SkillsSuccess"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["SkillsSuccess"]
+            </div>
+        }
+
+        <div asp-validation-summary="ModelOnly"
+             class="validation-summary-errors">
+        </div>
+
+        <form asp-controller="FreelancerAccount"
+              asp-action="Skills"
+              method="post">
+
+            @if (Model.Skills.Count == 0)
+            {
+                <div class="alert">
+                    No AI skills are currently available.
+                </div>
+            }
+            else
+            {
+                <div class="skill-grid">
+
+                    @for (int i = 0; i < Model.Skills.Count; i++)
+                    {
+                        <div class="skill-card">
+
+                            <input type="hidden"
+                                   asp-for="Skills[i].SkillID" />
+
+                            <input type="hidden"
+                                   asp-for="Skills[i].SkillName" />
+
+                            <input type="hidden"
+                                   asp-for="Skills[i].Description" />
+
+                            <div class="form-check">
+
+                                <input asp-for="Skills[i].IsSelected" />
+
+                                <label asp-for="Skills[i].IsSelected">
+                                    @Model.Skills[i].SkillName
+                                </label>
+
+                            </div>
+
+                            <p class="skill-description">
+                                @Model.Skills[i].Description
+                            </p>
+
+                            <label class="form-label">
+                                Proficiency Level
+                            </label>
+
+                            <select asp-for="Skills[i].ProficiencyLevel"
+                                    class="form-select">
+
+                                <option value="Beginner">
+                                    Beginner
+                                </option>
+
+                                <option value="Intermediate">
+                                    Intermediate
+                                </option>
+
+                                <option value="Advanced">
+                                    Advanced
+                                </option>
+
+                                <option value="Expert">
+                                    Expert
+                                </option>
+
+                            </select>
+
+                        </div>
+                    }
+
+                </div>
+
+                <div style="margin-top:30px;">
+
+                    <button type="submit"
+                            class="btn btn-primary btn-block">
+
+                        Save My AI Skills
+
+                    </button>
+
+                </div>
+            }
+
+        </form>
+
+        <div class="auth-footer">
+
+            <a asp-controller="Freelancer"
+               asp-action="Dashboard">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
