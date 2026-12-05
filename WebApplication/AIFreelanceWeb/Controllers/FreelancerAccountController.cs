@@ -76,8 +76,7 @@ namespace AIFreelanceWeb.Controllers
 
                     WHERE u.UserID = @UserID
                       AND f.FreelancerID = @FreelancerID
-                      AND u.RoleID = 1";
-
+                      AND u.RoleID = (SELECT RoleID FROM dbo.Roles WHERE RoleName = 'Freelancer')";
                 using var command =
                     new SqlCommand(sql, connection);
 
@@ -151,7 +150,7 @@ namespace AIFreelanceWeb.Controllers
                         UPDATE dbo.Users
                         SET FullName = @FullName
                         WHERE UserID = @UserID
-                          AND RoleID = 1";
+                          AND RoleID = (SELECT RoleID FROM dbo.Roles WHERE RoleName = 'Freelancer')";
 
                     using var userCommand =
                         new SqlCommand(userSql, connection, transaction);

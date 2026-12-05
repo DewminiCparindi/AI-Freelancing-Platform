@@ -95,11 +95,11 @@ namespace AIFreelanceWeb.Controllers
                       (RoleID, FullName, Email, PasswordHash)
                       OUTPUT INSERTED.UserID
                       VALUES
-                      (@RoleID, @FullName, @Email, @PasswordHash)",
+                      ((SELECT RoleID FROM dbo.Roles WHERE RoleName = 'Freelancer'),
+ @FullName, @Email, @PasswordHash)",
                     connection, transaction))
                 {
-                    userCommand.Parameters.Add(
-                        "@RoleID", SqlDbType.Int).Value = 1;
+                    
 
                     userCommand.Parameters.Add(
                         "@FullName", SqlDbType.VarChar, 100)
@@ -252,7 +252,7 @@ namespace AIFreelanceWeb.Controllers
             INNER JOIN dbo.Freelancers f
                 ON u.UserID = f.UserID
             WHERE u.Email = @Email
-              AND u.RoleID = @RoleID";
+              AND u.RoleID = (SELECT RoleID FROM dbo.Roles WHERE RoleName = 'Freelancer')";
 
                         int userId;
                         int freelancerId;
@@ -267,8 +267,7 @@ namespace AIFreelanceWeb.Controllers
                                 "@Email", SqlDbType.VarChar, 255)
                                 .Value = model.Email.Trim();
 
-                            command.Parameters.Add(
-                                "@RoleID", SqlDbType.Int).Value = 1;
+                          
 
                             using var reader = await command.ExecuteReaderAsync();
 
