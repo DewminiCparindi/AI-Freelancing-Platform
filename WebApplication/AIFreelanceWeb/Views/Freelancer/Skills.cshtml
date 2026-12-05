@@ -1,0 +1,133 @@
+@model AIFreelanceWeb.Models.FreelancerSkillsViewModel
+
+@{
+    ViewData["Title"] = "My AI Skills";
+}
+
+<div class="container py-5">
+
+    <div class="card shadow border-0">
+
+        <div class="card-body p-4">
+
+            <h2 class="text-center mb-3">
+                Manage My AI Skills
+            </h2>
+
+            <p class="text-center text-muted mb-4">
+                Select your AI skills and choose your proficiency level.
+            </p>
+
+            @if (TempData["SkillsSuccess"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["SkillsSuccess"]
+                </div>
+            }
+
+            <form asp-action="Skills" method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                @if (Model.Skills.Count == 0)
+                {
+                    <div class="alert alert-warning">
+                        No AI skills are currently available.
+                    </div>
+                }
+                else
+                {
+                    @for (int i = 0; i < Model.Skills.Count; i++)
+                    {
+                        <div class="card mb-3">
+
+                            <div class="card-body">
+
+                                <input type="hidden"
+                                       asp-for="Skills[i].SkillID" />
+
+                                <input type="hidden"
+                                       asp-for="Skills[i].SkillName" />
+
+                                <input type="hidden"
+                                       asp-for="Skills[i].Description" />
+
+                                <div class="form-check mb-2">
+
+                                    <input asp-for="Skills[i].IsSelected"
+                                           class="form-check-input" />
+
+                                    <label class="form-check-label fw-bold"
+                                           asp-for="Skills[i].IsSelected">
+
+                                        @Model.Skills[i].SkillName
+
+                                    </label>
+
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(
+                                    Model.Skills[i].Description))
+                                {
+                                    <p class="text-muted small">
+                                        @Model.Skills[i].Description
+                                    </p>
+                                }
+
+                                <label class="form-label">
+                                    Proficiency Level
+                                </label>
+
+                                <select asp-for="Skills[i].ProficiencyLevel"
+                                        class="form-select">
+
+                                    <option value="Beginner">
+                                        Beginner
+                                    </option>
+
+                                    <option value="Intermediate">
+                                        Intermediate
+                                    </option>
+
+                                    <option value="Advanced">
+                                        Advanced
+                                    </option>
+
+                                    <option value="Expert">
+                                        Expert
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+                    }
+                }
+
+                @if (Model.Skills.Count > 0)
+                {
+                    <button type="submit"
+                            class="btn btn-primary w-100 mt-3">
+                        Save My Skills
+                    </button>
+                }
+
+            </form>
+
+            <div class="text-center mt-3">
+
+                <a asp-controller="Freelancer"
+                   asp-action="Dashboard">
+                    Back to Dashboard
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

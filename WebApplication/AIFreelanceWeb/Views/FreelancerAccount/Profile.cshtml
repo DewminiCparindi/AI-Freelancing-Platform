@@ -1,0 +1,148 @@
+@model AIFreelanceWeb.Models.FreelancerProfileViewModel
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<section class="page-narrow">
+
+    <div class="page-heading">
+
+        <p class="eyebrow">PERSONAL INFORMATION</p>
+
+        <h1>My Freelancer Profile</h1>
+
+        <p>
+            Keep your professional information up to date.
+        </p>
+
+    </div>
+
+    <div class="panel">
+
+        @if (TempData["ProfileSuccess"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["ProfileSuccess"]
+            </div>
+        }
+
+        <div asp-validation-summary="ModelOnly"
+             class="validation-summary-errors">
+        </div>
+
+        <form asp-controller="FreelancerAccount"
+              asp-action="Profile"
+              method="post">
+
+            <div class="form-group">
+
+                <label asp-for="FullName"
+                       class="form-label">
+                    Full Name
+                </label>
+
+                <input asp-for="FullName"
+                       class="form-control" />
+
+                <span asp-validation-for="FullName"
+                      class="field-validation-error">
+                </span>
+
+            </div>
+
+            <div class="form-group">
+
+                <label asp-for="Email"
+                       class="form-label">
+                    Email Address
+                </label>
+
+                <input asp-for="Email"
+                       class="form-control"
+                       readonly />
+
+            </div>
+
+            <div class="form-group">
+
+                <label asp-for="Biography"
+                       class="form-label">
+                    Professional Biography
+                </label>
+
+                <textarea asp-for="Biography"
+                          class="form-control"
+                          placeholder="Describe your professional expertise">
+                </textarea>
+
+                <span asp-validation-for="Biography"
+                      class="field-validation-error">
+                </span>
+
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label asp-for="HourlyRate"
+                           class="form-label">
+                        Hourly Rate
+                    </label>
+
+                    <input asp-for="HourlyRate"
+                           class="form-control"
+                           type="number"
+                           step="0.01" />
+
+                    <span asp-validation-for="HourlyRate"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label asp-for="ExperienceYears"
+                           class="form-label">
+                        Experience Years
+                    </label>
+
+                    <input asp-for="ExperienceYears"
+                           class="form-control"
+                           type="number" />
+
+                    <span asp-validation-for="ExperienceYears"
+                          class="field-validation-error">
+                    </span>
+
+                </div>
+
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary btn-block">
+
+                Save Profile Changes
+
+            </button>
+
+        </form>
+
+        <div class="auth-footer">
+
+            <a asp-controller="Freelancer"
+               asp-action="Dashboard">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
