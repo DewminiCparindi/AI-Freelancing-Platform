@@ -18,7 +18,7 @@ BEGIN TRY
 
     IF @RoleID IS NULL
     BEGIN
-        THROW 51001, 'Client role is missing. Check the role seed.', 1;
+        ;THROW 51001, 'Client role is missing. Check the role seed.', 1;
     END;
 
     -- Temporary account for SQL testing only.
@@ -59,7 +59,7 @@ BEGIN TRY
           AND ProjectStatus = 'Open'
     )
     BEGIN
-        THROW 51002, 'FAIL: Created project does not match expected values.', 1;
+        ;THROW 51002, 'FAIL: Created project does not match expected values.', 1;
     END;
 
     SELECT
@@ -110,7 +110,7 @@ BEGIN TRY
 
     IF @RoleID IS NULL
     BEGIN
-        THROW 51001, 'Client role is missing.', 1;
+        ;THROW 51001, 'Client role is missing.', 1;
     END;
 
     INSERT INTO dbo.Users
@@ -145,7 +145,7 @@ BEGIN TRY
     -- A different error does not count as a successful test.
     IF @ErrorNumber IS NULL OR @ErrorNumber <> 50005
     BEGIN
-        THROW 51003, 'FAIL: Expected budget validation error 50005.', 1;
+        ;THROW 51003, 'FAIL: Expected budget validation error 50005.', 1;
     END;
 
     IF EXISTS
@@ -155,7 +155,7 @@ BEGIN TRY
         WHERE ClientID = @ClientID
     )
     BEGIN
-        THROW 51004, 'FAIL: An invalid project was inserted.', 1;
+        ;THROW 51004, 'FAIL: An invalid project was inserted.', 1;
     END;
 
     SELECT
@@ -202,7 +202,7 @@ BEGIN TRY
 
     IF @RoleID IS NULL
     BEGIN
-        THROW 51001, 'Client role is missing.', 1;
+        ;THROW 51001, 'Client role is missing.', 1;
     END;
 
     INSERT INTO dbo.Users
@@ -235,7 +235,7 @@ BEGIN TRY
 
     IF @ErrorNumber IS NULL OR @ErrorNumber <> 50006
     BEGIN
-        THROW 51005, 'FAIL: Expected deadline validation error 50006.', 1;
+        ;THROW 51005, 'FAIL: Expected deadline validation error 50006.', 1;
     END;
 
     IF EXISTS
@@ -245,7 +245,7 @@ BEGIN TRY
         WHERE ClientID = @ClientID
     )
     BEGIN
-        THROW 51006, 'FAIL: A project with a past deadline was inserted.', 1;
+        ;THROW 51006, 'FAIL: A project with a past deadline was inserted.', 1;
     END;
 
     SELECT
@@ -268,3 +268,95 @@ BEGIN CATCH
     THROW;
 END CATCH;
 GO
+
+-- Test 4: Reject an inactive client.
+USE AIFreelanceDB;
+GO
+
+SET NOCOUNT ON;
+
+BEGIN TRY
+    BEGIN TRANSACTION;
+
+    DECLARE @RoleID INT;
+    DECLARE @UserID INT;
+    DECLARE @ClientID INT;
+    DECLARE @ProjectID INT;
+    DECLARE @ErrorNumber INT;
+    DECLARE @ErrorMessage NVARCHAR(4000);
+    DECLARE @Deadline DATE =
+        DATEADD(DAY, 30, CAST(GETDATE() AS DATE));
+
+    SELECT @RoleID = RoleID
+    FROM dbo.Roles
+    WHERE RoleName = 'Client';
+
+    IF @RoleID IS NULL
+    BEGIN
+        ;THROW 51001, 'Client role is missing.', 1;
+    END;
+
+    -- A temporary client whose account is not active.
+    INSERT INTO dbo.Users
+        (RoleID, FullName, Email, PasswordHash, AccountStatus)
+    VALUES
+        (@RoleID, 'Inactive Test Client',
+         CONCAT('member3-', NEWID(), '@example.com'),
+         'TEST_ONLY_NOT_A_LOGIN_HASH', 'Inactive');
+
+    SET @UserID = CAST(SCOPE_IDENTITY() AS INT);
+
+    INSERT INTO dbo.Clients (UserID, OrganizationName)
+    VALUES (@UserID, 'Authorization Test Organization');
+
+    SET @ClientID = CAST(SCOPE_IDENTITY() AS INT);
+
+    BEGIN TRY
+        EXEC dbo.usp_CreateProject
+            @ActingUserID = @UserID,
+            @Title = 'Inactive Client Test',
+            @Description = 'This project must not be created.',
+            @Budget = 50000.00,
+            @Deadline = @Deadline,
+            @ProjectID = @ProjectID OUTPUT;
+    END TRY
+    BEGIN CATCH
+        SET @ErrorNumber = ERROR_NUMBER();
+        SET @ErrorMessage = ERROR_MESSAGE();
+    END CATCH;
+
+    IF @ErrorNumber IS NULL OR @ErrorNumber <> 50001
+    BEGIN
+        ;THROW 51007, 'FAIL: Expected account validation error 50001.', 1;
+    END;
+
+    IF EXISTS
+    (
+        SELECT 1
+        FROM dbo.Projects
+        WHERE ClientID = @ClientID
+    )
+    BEGIN
+        ;THROW 51008, 'FAIL: An inactive client created a project.', 1;
+    END;
+
+    SELECT
+        'PASS: Inactive client rejected' AS TestResult,
+        @ErrorNumber AS ErrorNumber,
+        @ErrorMessage AS ErrorMessage,
+        (SELECT COUNT(*)
+         FROM dbo.Projects
+         WHERE ClientID = @ClientID) AS ProjectsCreated;
+
+    ROLLBACK TRANSACTION;
+
+    SELECT 'Test records rolled back successfully.' AS CleanupResult;
+END TRY
+BEGIN CATCH
+    IF @@TRANCOUNT > 0
+        ROLLBACK TRANSACTION;
+
+    THROW;
+END CATCH;
+GO
+

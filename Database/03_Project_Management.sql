@@ -35,7 +35,7 @@ BEGIN
 
     IF @ClientID IS NULL
     BEGIN
-        THROW 50001, 'An active client account is required.', 1;
+        ;THROW 50001, 'An active client account is required.', 1;
     END;
 
     -- Remove surrounding spaces before checking the title.
@@ -47,18 +47,18 @@ BEGIN
                @Title, CHAR(9), ''), CHAR(10), ''), CHAR(13), '')
        ) = 0
     BEGIN
-        THROW 50002, 'Project title is required.', 1;
+        ;THROW 50002, 'Project title is required.', 1;
     END;
 
     IF DATALENGTH(@Title) > 255
     BEGIN
-        THROW 50003, 'Project title cannot exceed 255 bytes.', 1;
+        ;THROW 50003, 'Project title cannot exceed 255 bytes.', 1;
     END;
 
     IF @Description IS NOT NULL
        AND DATALENGTH(@Description) > 1000
     BEGIN
-        THROW 50004, 'Project description cannot exceed 1000 bytes.', 1;
+        ;THROW 50004, 'Project description cannot exceed 1000 bytes.', 1;
     END;
 
     -- Matches the storage range of DECIMAL(12,2).
@@ -66,14 +66,14 @@ BEGIN
        OR @Budget < 0
        OR @Budget > 9999999999.99
     BEGIN
-        THROW 50005,
+        ;THROW 50005,
             'Budget must be between 0 and 9999999999.99.',
             1;
     END;
 
     IF @Deadline IS NULL OR @Deadline < @Today
     BEGIN
-        THROW 50006, 'Deadline must be today or a future date.', 1;
+        ;THROW 50006, 'Deadline must be today or a future date.', 1;
     END;
 
     INSERT INTO dbo.Projects
