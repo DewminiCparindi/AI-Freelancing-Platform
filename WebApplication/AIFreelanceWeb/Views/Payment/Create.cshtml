@@ -1,0 +1,47 @@
+﻿@model AIFreelanceWeb.Models.CreatePaymentViewModel
+
+@{
+    ViewData["Title"] = "Make Payment";
+}
+
+<h1>Make Payment</h1>
+
+<p>This is a simulated payment for academic purposes.</p>
+
+<form asp-controller="Payment" asp-action="Create" method="post">
+
+    @Html.AntiForgeryToken()
+
+    <input asp-for="AssignmentID" type="hidden" />
+
+    <div asp-validation-summary="All"></div>
+
+    <div>
+        <label asp-for="Amount">Amount (LKR)</label>
+        <input asp-for="Amount" type="number"
+               min="0.01" step="0.01" />
+        <span asp-validation-for="Amount"></span>
+    </div>
+
+    <div>
+        <label asp-for="PaymentMethod">Payment Method</label>
+
+        <select asp-for="PaymentMethod">
+            <option value="">Select Payment Method</option>
+            <option value="Card">Card</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Digital Wallet">Digital Wallet</option>
+        </select>
+
+        <span asp-validation-for="PaymentMethod"></span>
+    </div>
+
+    <button type="submit">Submit Payment</button>
+
+    <a asp-action="Index">Cancel</a>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

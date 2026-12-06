@@ -1,0 +1,43 @@
+﻿@model List<AIFreelanceWeb.Models.PaymentSummaryViewModel>
+
+@{
+    ViewData["Title"] = "Payment Management";
+}
+
+<h1>Payment Management</h1>
+
+<p>View your assignment payments and outstanding balances.</p>
+
+@if (Model.Count == 0)
+{
+    <p>No assignments found.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Assignment ID</th>
+                <th>Project</th>
+                <th>Agreed Amount</th>
+                <th>Total Paid</th>
+                <th>Outstanding</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var payment in Model)
+            {
+                <tr>
+                    <td>@payment.AssignmentID</td>
+                    <td>@payment.ProjectTitle</td>
+                    <td>LKR @payment.AgreedAmount.ToString("N2")</td>
+                    <td>LKR @payment.TotalPaid.ToString("N2")</td>
+                    <td>LKR @payment.OutstandingBalance.ToString("N2")</td>
+                    <td>@payment.PaymentStatus</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
