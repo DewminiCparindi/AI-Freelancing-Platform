@@ -1,0 +1,171 @@
+﻿@model AIFreelanceWeb.Models.ClientLoginViewModel
+
+@{
+    ViewData["Title"] = "Client Login";
+}
+
+<style>
+    .client-login-wrapper {
+        min-height: 80vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px 15px;
+    }
+
+    .client-login-card {
+        width: 100%;
+        max-width: 450px;
+        background: #182237;
+        border: 1px solid #293750;
+        border-radius: 16px;
+        padding: 35px;
+        box-shadow: 0 15px 40px rgba(0,0,0,.25);
+    }
+
+    .client-login-card h1 {
+        color: white;
+        text-align: center;
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .client-login-card p {
+        color: #94a3b8;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .client-login-card label {
+        color: #e2e8f0;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .client-login-card input[type="email"],
+    .client-login-card input[type="password"] {
+        width: 100%;
+        padding: 12px;
+        background: #0f172a;
+        color: white;
+        border: 1px solid #334155;
+        border-radius: 8px;
+    }
+
+    .login-group {
+        margin-bottom: 20px;
+    }
+
+    .login-button {
+        width: 100%;
+        padding: 13px;
+        background: #3b82f6;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+    }
+
+    .login-button:hover {
+        background: #2563eb;
+    }
+
+    .login-error {
+        color: #f87171;
+        font-size: 13px;
+    }
+
+    .login-footer {
+        text-align: center;
+        margin-top: 25px;
+        color: #94a3b8;
+    }
+
+    .login-footer a {
+        color: #06b6d4;
+        text-decoration: none;
+    }
+
+    .remember-row {
+        color: #cbd5e1;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="client-login-wrapper">
+
+    <div class="client-login-card">
+
+        <h1>Welcome Back!</h1>
+
+        <p>Login to your client account.</p>
+
+        <div asp-validation-summary="ModelOnly"
+             class="login-error">
+        </div>
+
+        <form asp-controller="Client"
+              asp-action="Login"
+              method="post">
+
+            <div class="login-group">
+
+                <label asp-for="Email">Email Address</label>
+
+                <input asp-for="Email"
+                       type="email"
+                       placeholder="Enter your email"
+                       autocomplete="email" />
+
+                <span asp-validation-for="Email"
+                      class="login-error">
+                </span>
+
+            </div>
+
+            <div class="login-group">
+
+                <label asp-for="Password">Password</label>
+
+                <input asp-for="Password"
+                       type="password"
+                       placeholder="Enter your password"
+                       autocomplete="current-password" />
+
+                <span asp-validation-for="Password"
+                      class="login-error">
+                </span>
+
+            </div>
+
+            <div class="remember-row">
+
+                <input asp-for="RememberMe" />
+
+                <label asp-for="RememberMe">
+                    Remember Me
+                </label>
+
+            </div>
+
+            <button type="submit" class="login-button">
+                Login to Client Account
+            </button>
+
+        </form>
+
+        <div class="login-footer">
+            Don't have an account?
+            <a asp-controller="Client"
+               asp-action="Register">
+                Register Now
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
