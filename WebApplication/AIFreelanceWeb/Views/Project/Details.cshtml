@@ -63,6 +63,13 @@
         }
 
         <a asp-controller="Project"
+        asp-action="Delete"
+        asp-route-id="@Model.ProjectID"
+        class="btn btn-secondary">
+        Review deletion
+        </a>
+
+        <a asp-controller="Project"
            asp-action="MyProjects"
            class="btn btn-secondary">
             Back to my projects

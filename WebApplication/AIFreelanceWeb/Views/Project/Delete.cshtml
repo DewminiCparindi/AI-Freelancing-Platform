@@ -1,0 +1,87 @@
+﻿@model AIFreelanceWeb.Models.ProjectDeleteViewModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Delete Project";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<section class="page-narrow" style="margin-inline: auto;">
+    <div class="page-heading">
+        <p class="eyebrow">Project management</p>
+        <h1>Delete project</h1>
+    </div>
+
+    @if (TempData["DeleteError"] is string deleteError)
+    {
+        <div class="alert" role="alert"
+             style="border: 1px solid var(--danger);">
+            @deleteError
+        </div>
+    }
+
+    <div class="panel">
+        <h2 style="overflow-wrap: anywhere;">@Model.Title</h2>
+
+        <dl>
+            <dt>Project ID</dt>
+            <dd>@Model.ProjectID</dd>
+
+            <dt>Status</dt>
+            <dd>
+                @(string.IsNullOrWhiteSpace(Model.ProjectStatus)
+                    ? "Not specified"
+                    : Model.ProjectStatus)
+            </dd>
+
+            <dt>Requirements</dt>
+            <dd>@Model.RequirementCount</dd>
+
+            <dt>Proposals</dt>
+            <dd>@Model.ProposalCount</dd>
+        </dl>
+
+        @if (Model.CanDelete)
+        {
+            <p>
+                This will permanently delete this project and
+                its @Model.RequirementCount requirement(s).
+                This action cannot be undone.
+            </p>
+
+            <form asp-controller="Project"
+                  asp-action="Delete"
+                  asp-route-id="@Model.ProjectID"
+                  method="post"
+                  asp-antiforgery="true">
+
+                <button type="submit"
+                        class="btn btn-secondary"
+                        style="border: 1px solid var(--danger);">
+                    Delete project permanently
+                </button>
+
+                <a asp-controller="Project"
+                   asp-action="Details"
+                   asp-route-id="@Model.ProjectID"
+                   class="btn btn-secondary">
+                    Cancel
+                </a>
+            </form>
+        }
+        else
+        {
+            <p role="status">
+                This project cannot be deleted. Only open projects
+                with no proposals can be deleted.
+            </p>
+
+            <a asp-controller="Project"
+               asp-action="Details"
+               asp-route-id="@Model.ProjectID"
+               class="btn btn-secondary">
+                Back to project
+            </a>
+        }
+    </div>
+</section>

@@ -410,6 +410,215 @@ namespace AIFreelanceWeb.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> Delete(int id)
+        {
+            if (id <= 0)
+            {
+                return NotFound();
+            }
+
+            string? userIdText =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(userIdText, out int userId) || userId <= 0)
+            {
+                return Forbid();
+            }
+
+            try
+            {
+                using var connection = _database.CreateConnection();
+                await connection.OpenAsync();
+
+                const string sql = @"
+            SELECT p.ProjectID,
+                   p.Title,
+                   p.ProjectStatus,
+                   (SELECT COUNT(*)
+                    FROM dbo.Project_Requirements pr
+                    WHERE pr.ProjectID = p.ProjectID)
+                       AS RequirementCount,
+                   (SELECT COUNT(*)
+                    FROM dbo.Proposals proposal
+                    WHERE proposal.ProjectID = p.ProjectID)
+                       AS ProposalCount
+            FROM dbo.Projects p
+            INNER JOIN dbo.Clients c ON c.ClientID = p.ClientID
+            INNER JOIN dbo.Users u ON u.UserID = c.UserID
+            INNER JOIN dbo.Roles r ON r.RoleID = u.RoleID
+            WHERE p.ProjectID = @ProjectID
+              AND u.UserID = @UserID
+              AND u.AccountStatus = 'Active'
+              AND r.RoleName = 'Client';";
+
+                using var command = new SqlCommand(sql, connection);
+
+                command.Parameters.Add(
+                    "@ProjectID", SqlDbType.Int).Value = id;
+
+                command.Parameters.Add(
+                    "@UserID", SqlDbType.Int).Value = userId;
+
+                using var reader = await command.ExecuteReaderAsync();
+
+                if (!await reader.ReadAsync())
+                {
+                    return NotFound();
+                }
+
+                var model = new ProjectDeleteViewModel
+                {
+                    ProjectID = reader.GetInt32(0),
+                    Title = reader.GetString(1),
+                    ProjectStatus = reader.IsDBNull(2)
+                        ? string.Empty : reader.GetString(2),
+                    RequirementCount = reader.GetInt32(3),
+                    ProposalCount = reader.GetInt32(4)
+                };
+
+                return View(model);
+            }
+            catch (SqlException ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Database error while loading project {ProjectID} for deletion.",
+                    id);
+
+                return StatusCode(
+                    503,
+                    "The deletion confirmation could not be loaded. Please try again.");
+            }
+        }
+
+        [HttpPost]
+        [ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            if (id <= 0)
+            {
+                return NotFound();
+            }
+
+            string? userIdText =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(userIdText, out int userId) || userId <= 0)
+            {
+                return Forbid();
+            }
+
+            try
+            {
+                using var connection = _database.CreateConnection();
+                await connection.OpenAsync();
+
+                const string sql = @"
+            SET NOCOUNT ON;
+            SET XACT_ABORT ON;
+
+            BEGIN TRY
+                BEGIN TRANSACTION;
+
+                DECLARE @FoundID INT;
+                DECLARE @Status VARCHAR(20);
+
+                SELECT @FoundID = p.ProjectID,
+                       @Status = p.ProjectStatus
+                FROM dbo.Projects p WITH (UPDLOCK, HOLDLOCK)
+                INNER JOIN dbo.Clients c WITH (HOLDLOCK)
+                    ON c.ClientID = p.ClientID
+                INNER JOIN dbo.Users u WITH (HOLDLOCK)
+                    ON u.UserID = c.UserID
+                INNER JOIN dbo.Roles r WITH (HOLDLOCK)
+                    ON r.RoleID = u.RoleID
+                WHERE p.ProjectID = @ProjectID
+                  AND u.UserID = @UserID
+                  AND u.AccountStatus = 'Active'
+                  AND r.RoleName = 'Client';
+
+                IF @FoundID IS NULL
+                BEGIN
+                    ;THROW 51020, 'Project not available.', 1;
+                END;
+
+                IF @Status IS NULL OR @Status <> 'Open'
+                BEGIN
+                    ;THROW 51021,
+                        'Only open projects can be deleted.', 1;
+                END;
+
+                IF EXISTS (
+                    SELECT 1
+                    FROM dbo.Proposals WITH (UPDLOCK, HOLDLOCK)
+                    WHERE ProjectID = @ProjectID
+                )
+                BEGIN
+                    ;THROW 51022,
+                        'This project has proposals and cannot be deleted.', 1;
+                END;
+
+                DELETE FROM dbo.Project_Requirements
+                WHERE ProjectID = @ProjectID;
+
+                DELETE FROM dbo.Projects
+                WHERE ProjectID = @ProjectID;
+
+                COMMIT TRANSACTION;
+            END TRY
+            BEGIN CATCH
+                IF @@TRANCOUNT > 0
+                    ROLLBACK TRANSACTION;
+
+                ;THROW;
+            END CATCH;";
+
+                using var command = new SqlCommand(sql, connection);
+
+                command.Parameters.Add(
+                    "@ProjectID", SqlDbType.Int).Value = id;
+
+                command.Parameters.Add(
+                    "@UserID", SqlDbType.Int).Value = userId;
+
+                await command.ExecuteNonQueryAsync();
+
+                TempData["SuccessMessage"] =
+                    "Project and its requirements were deleted successfully.";
+
+                return RedirectToAction(nameof(MyProjects));
+            }
+            catch (SqlException ex) when (ex.Number == 51020)
+            {
+                return NotFound();
+            }
+            catch (SqlException ex) when (
+                ex.Number == 51021 || ex.Number == 51022)
+            {
+                TempData["DeleteError"] = ex.Message;
+                return RedirectToAction(nameof(Delete), new { id });
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                TempData["DeleteError"] =
+                    "This project has related records and cannot be deleted.";
+
+                return RedirectToAction(nameof(Delete), new { id });
+            }
+            catch (SqlException ex)
+            {
+                _logger.LogError(
+                    ex, "Database error while deleting project {ProjectID}.", id);
+
+                TempData["DeleteError"] =
+                    "The project could not be deleted. Please try again.";
+
+                return RedirectToAction(nameof(Delete), new { id });
+            }
+        }
+
+        [HttpGet]
         public IActionResult Create()
         {
             return View(new ProjectFormViewModel());
