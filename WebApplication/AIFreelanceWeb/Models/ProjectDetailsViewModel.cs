@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace AIFreelanceWeb.Models
 {
@@ -17,5 +18,7 @@ namespace AIFreelanceWeb.Models
         public DateTime? Deadline { get; set; }
 
         public string ProjectStatus { get; set; } = string.Empty;
+        public List<ProjectRequirementListItemViewModel> Requirements
+        { get; set; } = new();
     }
 }

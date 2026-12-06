@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace AIFreelanceWeb.Controllers
 {
@@ -159,36 +160,81 @@ namespace AIFreelanceWeb.Controllers
                 command.Parameters.Add(
                     "@UserID", SqlDbType.Int).Value = userId;
 
-                using var reader = await command.ExecuteReaderAsync();
+                ProjectDetailsViewModel project;
 
-                if (!await reader.ReadAsync())
+                // Close this reader before loading requirements.
+                using (var reader = await command.ExecuteReaderAsync())
                 {
-                    // Also hides projects belonging to another client.
-                    return NotFound();
+                    if (!await reader.ReadAsync())
+                    {
+                        return NotFound();
+                    }
+
+                    project = new ProjectDetailsViewModel
+                    {
+                        ProjectID = reader.GetInt32(0),
+                        Title = reader.GetString(1),
+                        Description = reader.IsDBNull(2)
+                            ? null : reader.GetString(2),
+                        Budget = reader.IsDBNull(3)
+                            ? null : reader.GetDecimal(3),
+                        PostedDate = reader.IsDBNull(4)
+                            ? null : reader.GetDateTime(4),
+                        Deadline = reader.IsDBNull(5)
+                            ? null : reader.GetDateTime(5),
+                        ProjectStatus = reader.IsDBNull(6)
+                            ? string.Empty : reader.GetString(6)
+                    };
                 }
 
-                var project = new ProjectDetailsViewModel
+                const string requirementsSql = @"
+            SELECT pr.RequirementID, pr.SkillID,
+                   s.SkillName, pr.Description
+            FROM dbo.Project_Requirements pr
+            INNER JOIN dbo.Skills s ON s.SkillID = pr.SkillID
+            INNER JOIN dbo.Projects p ON p.ProjectID = pr.ProjectID
+            INNER JOIN dbo.Clients c ON c.ClientID = p.ClientID
+            INNER JOIN dbo.Users u ON u.UserID = c.UserID
+            INNER JOIN dbo.Roles r ON r.RoleID = u.RoleID
+            WHERE pr.ProjectID = @ProjectID
+              AND u.UserID = @UserID
+              AND u.AccountStatus = 'Active'
+              AND r.RoleName = 'Client'
+            ORDER BY s.SkillName, pr.RequirementID;";
+
+                using var requirementsCommand =
+                    new SqlCommand(requirementsSql, connection);
+
+                requirementsCommand.Parameters.Add(
+                    "@ProjectID", SqlDbType.Int).Value = id;
+
+                requirementsCommand.Parameters.Add(
+                    "@UserID", SqlDbType.Int).Value = userId;
+
+                using var requirementsReader =
+                    await requirementsCommand.ExecuteReaderAsync();
+
+                while (await requirementsReader.ReadAsync())
                 {
-                    ProjectID = reader.GetInt32(0),
-                    Title = reader.GetString(1),
-                    Description = reader.IsDBNull(2)
-                        ? null : reader.GetString(2),
-                    Budget = reader.IsDBNull(3)
-                        ? null : reader.GetDecimal(3),
-                    PostedDate = reader.IsDBNull(4)
-                        ? null : reader.GetDateTime(4),
-                    Deadline = reader.IsDBNull(5)
-                        ? null : reader.GetDateTime(5),
-                    ProjectStatus = reader.IsDBNull(6)
-                        ? string.Empty : reader.GetString(6)
-                };
+                    project.Requirements.Add(
+                        new ProjectRequirementListItemViewModel
+                        {
+                            RequirementID = requirementsReader.GetInt32(0),
+                            SkillID = requirementsReader.GetInt32(1),
+                            SkillName = requirementsReader.GetString(2),
+                            Description = requirementsReader.IsDBNull(3)
+                                ? null : requirementsReader.GetString(3)
+                        });
+                }
 
                 return View(project);
             }
             catch (SqlException ex)
             {
                 _logger.LogError(
-                    ex, "Database error while loading project {ProjectID}.", id);
+                    ex,
+                    "Database error while loading project {ProjectID}.",
+                    id);
 
                 return StatusCode(
                     503,
@@ -615,6 +661,281 @@ namespace AIFreelanceWeb.Controllers
                     "The project could not be deleted. Please try again.";
 
                 return RedirectToAction(nameof(Delete), new { id });
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> AddRequirement(int id)
+        {
+            if (id <= 0)
+            {
+                return NotFound();
+            }
+
+            string? userIdText =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(userIdText, out int userId) || userId <= 0)
+            {
+                return Forbid();
+            }
+
+            try
+            {
+                using var connection = _database.CreateConnection();
+                await connection.OpenAsync();
+
+                const string sql = @"
+            SELECT p.Title, p.ProjectStatus
+            FROM dbo.Projects p
+            INNER JOIN dbo.Clients c ON c.ClientID = p.ClientID
+            INNER JOIN dbo.Users u ON u.UserID = c.UserID
+            INNER JOIN dbo.Roles r ON r.RoleID = u.RoleID
+            WHERE p.ProjectID = @ProjectID
+              AND u.UserID = @UserID
+              AND u.AccountStatus = 'Active'
+              AND r.RoleName = 'Client';";
+
+                using var command = new SqlCommand(sql, connection);
+
+                command.Parameters.Add(
+                    "@ProjectID", SqlDbType.Int).Value = id;
+
+                command.Parameters.Add(
+                    "@UserID", SqlDbType.Int).Value = userId;
+
+                var model = new ProjectRequirementFormViewModel
+                {
+                    ProjectID = id
+                };
+
+                // Close this reader before querying the skill choices.
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    if (!await reader.ReadAsync())
+                    {
+                        return NotFound();
+                    }
+
+                    model.ProjectTitle = reader.GetString(0);
+
+                    string? status = reader.IsDBNull(1)
+                        ? null : reader.GetString(1);
+
+                    if (!string.Equals(
+                        status, "Open", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return StatusCode(
+                            409,
+                            "Requirements can only be added to open projects.");
+                    }
+                }
+
+                await LoadRequirementSkillsAsync(connection, model);
+
+                return View(model);
+            }
+            catch (SqlException ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Database error while loading requirements form for project {ProjectID}.",
+                    id);
+
+                return StatusCode(
+                    503,
+                    "The requirement form could not be loaded. Please try again.");
+            }
+        }
+
+        private async Task LoadRequirementSkillsAsync(
+            SqlConnection connection,
+            ProjectRequirementFormViewModel model)
+        {
+            const string sql = @"
+        SELECT SkillID, SkillName
+        FROM dbo.Skills
+        ORDER BY SkillName;";
+
+            using var command = new SqlCommand(sql, connection);
+            using var reader = await command.ExecuteReaderAsync();
+
+            model.Skills.Clear();
+
+            while (await reader.ReadAsync())
+            {
+                model.Skills.Add(new SelectListItem
+                {
+                    Value = reader.GetInt32(0).ToString(),
+                    Text = reader.GetString(1)
+                });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddRequirement(
+    int id, ProjectRequirementFormViewModel model)
+        {
+            if (id <= 0 || id != model.ProjectID)
+            {
+                return BadRequest();
+            }
+
+            string? userIdText =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(userIdText, out int userId) || userId <= 0)
+            {
+                return Forbid();
+            }
+
+            try
+            {
+                using var connection = _database.CreateConnection();
+                await connection.OpenAsync();
+
+                // Reload trusted project information for the form.
+                const string projectSql = @"
+            SELECT p.Title, p.ProjectStatus
+            FROM dbo.Projects p
+            INNER JOIN dbo.Clients c ON c.ClientID = p.ClientID
+            INNER JOIN dbo.Users u ON u.UserID = c.UserID
+            INNER JOIN dbo.Roles r ON r.RoleID = u.RoleID
+            WHERE p.ProjectID = @ProjectID
+              AND u.UserID = @UserID
+              AND u.AccountStatus = 'Active'
+              AND r.RoleName = 'Client';";
+
+                using (var projectCommand =
+                    new SqlCommand(projectSql, connection))
+                {
+                    projectCommand.Parameters.Add(
+                        "@ProjectID", SqlDbType.Int).Value = id;
+
+                    projectCommand.Parameters.Add(
+                        "@UserID", SqlDbType.Int).Value = userId;
+
+                    using var reader =
+                        await projectCommand.ExecuteReaderAsync();
+
+                    if (!await reader.ReadAsync())
+                    {
+                        return NotFound();
+                    }
+
+                    model.ProjectTitle = reader.GetString(0);
+
+                    string? status = reader.IsDBNull(1)
+                        ? null : reader.GetString(1);
+
+                    if (!string.Equals(
+                        status, "Open", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return StatusCode(
+                            409,
+                            "Requirements can only be added to open projects.");
+                    }
+                }
+
+                await LoadRequirementSkillsAsync(connection, model);
+
+                if (model.SkillID.HasValue &&
+                    !model.Skills.Exists(
+                        skill => skill.Value == model.SkillID.Value.ToString()))
+                {
+                    ModelState.AddModelError(
+                        nameof(model.SkillID),
+                        "Select an existing skill.");
+                }
+
+                if (!ModelState.IsValid)
+                {
+                    return View(model);
+                }
+
+                const string insertSql = @"
+            SET NOCOUNT ON;
+
+            IF DATALENGTH(@Description) > 255
+            BEGIN
+                ;THROW 51030,
+                    'Requirement description cannot exceed 255 bytes.', 1;
+            END;
+
+            INSERT INTO dbo.Project_Requirements
+                (ProjectID, SkillID, Description)
+            OUTPUT INSERTED.RequirementID
+            SELECT p.ProjectID, s.SkillID, @Description
+            FROM dbo.Projects p
+            INNER JOIN dbo.Clients c ON c.ClientID = p.ClientID
+            INNER JOIN dbo.Users u ON u.UserID = c.UserID
+            INNER JOIN dbo.Roles r ON r.RoleID = u.RoleID
+            CROSS JOIN dbo.Skills s
+            WHERE p.ProjectID = @ProjectID
+              AND u.UserID = @UserID
+              AND u.AccountStatus = 'Active'
+              AND r.RoleName = 'Client'
+              AND p.ProjectStatus = 'Open'
+              AND s.SkillID = @SkillID;";
+
+                using var command = new SqlCommand(insertSql, connection);
+
+                command.Parameters.Add(
+                    "@ProjectID", SqlDbType.Int).Value = id;
+
+                command.Parameters.Add(
+                    "@UserID", SqlDbType.Int).Value = userId;
+
+                command.Parameters.Add(
+                    "@SkillID", SqlDbType.Int).Value = model.SkillID!.Value;
+
+                command.Parameters.Add(
+                    "@Description", SqlDbType.VarChar, -1).Value =
+                    string.IsNullOrWhiteSpace(model.Description)
+                        ? (object)DBNull.Value
+                        : model.Description.Trim();
+
+                try
+                {
+                    object? result = await command.ExecuteScalarAsync();
+
+                    if (result is not int)
+                    {
+                        Response.StatusCode = 409;
+
+                        ModelState.AddModelError(
+                            string.Empty,
+                            "The requirement was not saved. The project or " +
+                            "selected skill may have changed. Reload the page.");
+
+                        return View(model);
+                    }
+                }
+                catch (SqlException ex) when (ex.Number == 51030)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.Description), ex.Message);
+
+                    return View(model);
+                }
+
+                TempData["SuccessMessage"] =
+                    "Project requirement added successfully.";
+
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            catch (SqlException ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Database error while adding a requirement to project {ProjectID}.",
+                    id);
+
+                return StatusCode(
+                    503,
+                    "The requirement could not be saved. Please return to " +
+                    "the project details and check its requirements before retrying.");
             }
         }
 
