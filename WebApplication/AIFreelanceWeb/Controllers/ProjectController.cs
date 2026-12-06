@@ -197,6 +197,219 @@ namespace AIFreelanceWeb.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            if (id <= 0)
+            {
+                return NotFound();
+            }
+
+            string? userIdText =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(userIdText, out int userId) || userId <= 0)
+            {
+                return Forbid();
+            }
+
+            try
+            {
+                using var connection = _database.CreateConnection();
+                await connection.OpenAsync();
+
+                const string sql = @"
+            SELECT p.ProjectID, p.Title, p.Description,
+                   p.Budget, p.Deadline, p.ProjectStatus
+            FROM dbo.Projects p
+            INNER JOIN dbo.Clients c ON c.ClientID = p.ClientID
+            INNER JOIN dbo.Users u ON u.UserID = c.UserID
+            INNER JOIN dbo.Roles r ON r.RoleID = u.RoleID
+            WHERE p.ProjectID = @ProjectID
+              AND u.UserID = @UserID
+              AND u.AccountStatus = 'Active'
+              AND r.RoleName = 'Client';";
+
+                using var command = new SqlCommand(sql, connection);
+
+                command.Parameters.Add(
+                    "@ProjectID", SqlDbType.Int).Value = id;
+
+                command.Parameters.Add(
+                    "@UserID", SqlDbType.Int).Value = userId;
+
+                using var reader = await command.ExecuteReaderAsync();
+
+                if (!await reader.ReadAsync())
+                {
+                    return NotFound();
+                }
+
+                string? status = reader.IsDBNull(5)
+                    ? null : reader.GetString(5);
+
+                if (!string.Equals(
+                    status, "Open", StringComparison.OrdinalIgnoreCase))
+                {
+                    return StatusCode(
+                        409, "Only open projects can be edited.");
+                }
+
+                var model = new ProjectEditViewModel
+                {
+                    ProjectID = reader.GetInt32(0),
+                    Title = reader.GetString(1),
+                    Description = reader.IsDBNull(2)
+                        ? null : reader.GetString(2),
+                    Budget = reader.IsDBNull(3)
+                        ? null : reader.GetDecimal(3),
+                    Deadline = reader.IsDBNull(4)
+                        ? null : reader.GetDateTime(4)
+                };
+
+                return View(model);
+            }
+            catch (SqlException ex)
+            {
+                _logger.LogError(
+                    ex, "Database error while loading project {ProjectID} for editing.",
+                    id);
+
+                return StatusCode(
+                    503,
+                    "The edit form could not be loaded. Please try again.");
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(
+    int id, ProjectEditViewModel model)
+        {
+            if (id <= 0 || id != model.ProjectID)
+            {
+                return BadRequest();
+            }
+
+            string? userIdText =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(userIdText, out int userId) || userId <= 0)
+            {
+                return Forbid();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            try
+            {
+                using var connection = _database.CreateConnection();
+                await connection.OpenAsync();
+
+                const string sql = @"
+            SET NOCOUNT ON;
+
+            IF DATALENGTH(@Title) > 255
+            BEGIN
+                ;THROW 50003,
+                    'Project title cannot exceed 255 bytes.', 1;
+            END;
+
+            IF DATALENGTH(@Description) > 1000
+            BEGIN
+                ;THROW 50004,
+                    'Project description cannot exceed 1000 bytes.', 1;
+            END;
+
+            UPDATE p
+            SET Title = @Title,
+                Description = @Description,
+                Budget = @Budget,
+                Deadline = @Deadline
+            OUTPUT INSERTED.ProjectID
+            FROM dbo.Projects p
+            INNER JOIN dbo.Clients c ON c.ClientID = p.ClientID
+            INNER JOIN dbo.Users u ON u.UserID = c.UserID
+            INNER JOIN dbo.Roles r ON r.RoleID = u.RoleID
+            WHERE p.ProjectID = @ProjectID
+              AND u.UserID = @UserID
+              AND u.AccountStatus = 'Active'
+              AND r.RoleName = 'Client'
+              AND p.ProjectStatus = 'Open'
+              AND @Deadline >= CAST(GETDATE() AS DATE)
+              AND (p.PostedDate IS NULL OR @Deadline >= p.PostedDate);";
+
+                using var command = new SqlCommand(sql, connection);
+
+                command.Parameters.Add(
+                    "@ProjectID", SqlDbType.Int).Value = id;
+
+                command.Parameters.Add(
+                    "@UserID", SqlDbType.Int).Value = userId;
+
+                command.Parameters.Add(
+                    "@Title", SqlDbType.VarChar, -1).Value =
+                    model.Title.Trim();
+
+                command.Parameters.Add(
+                    "@Description", SqlDbType.VarChar, -1).Value =
+                    string.IsNullOrWhiteSpace(model.Description)
+                        ? (object)DBNull.Value
+                        : model.Description.Trim();
+
+                var budgetParameter = command.Parameters.Add(
+                    "@Budget", SqlDbType.Decimal);
+
+                budgetParameter.Precision = 18;
+                budgetParameter.Scale = 2;
+                budgetParameter.Value = model.Budget!.Value;
+
+                command.Parameters.Add(
+                    "@Deadline", SqlDbType.Date).Value =
+                    model.Deadline!.Value.Date;
+
+                object? result = await command.ExecuteScalarAsync();
+
+                if (result is not int)
+                {
+                    Response.StatusCode = 409;
+
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Changes were not saved. The project must belong to " +
+                        "your active client account, remain Open, and have " +
+                        "a deadline on or after today and its posted date.");
+
+                    return View(model);
+                }
+
+                TempData["SuccessMessage"] =
+                    "Project updated successfully.";
+
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            catch (SqlException ex) when (
+                ex.Number == 50003 || ex.Number == 50004)
+            {
+                ModelState.AddModelError(string.Empty, ex.Message);
+                return View(model);
+            }
+            catch (SqlException ex)
+            {
+                _logger.LogError(
+                    ex, "Database error while updating project {ProjectID}.", id);
+
+                ModelState.AddModelError(
+                    string.Empty,
+                    "The project could not be updated. Please try again.");
+
+                return View(model);
+            }
+        }
+
+        [HttpGet]
         public IActionResult Create()
         {
             return View(new ProjectFormViewModel());

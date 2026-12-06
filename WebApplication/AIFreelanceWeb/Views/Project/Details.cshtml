@@ -13,6 +13,13 @@
         <p>Project #@Model.ProjectID</p>
     </div>
 
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+    <div class="alert alert-success" role="status">
+    @successMessage
+    </div>
+    }
+
     <div class="panel">
         <h2>Description</h2>
 
@@ -42,6 +49,18 @@
                     : Model.ProjectStatus)
             </dd>
         </dl>
+
+        @if (string.Equals(
+        Model.ProjectStatus, "Open",
+        System.StringComparison.OrdinalIgnoreCase))
+        {
+        <a asp-controller="Project"
+        asp-action="Edit"
+        asp-route-id="@Model.ProjectID"
+        class="btn btn-primary">
+        Edit project
+        </a>
+        }
 
         <a asp-controller="Project"
            asp-action="MyProjects"
