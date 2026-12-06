@@ -82,6 +82,15 @@
                                 : project.ProjectStatus)
                         </dd>
                     </dl>
+
+                    <a asp-controller="Project"
+                    asp-action="Details"
+                    asp-route-id="@project.ProjectID"
+                    class="btn btn-primary">
+                    View details
+                    </a>
+
+
                 </article>
             }
         </div>

@@ -1,0 +1,52 @@
+﻿@model AIFreelanceWeb.Models.ProjectDetailsViewModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Project Details";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<section class="page-narrow" style="margin-inline: auto;">
+    <div class="page-heading">
+        <p class="eyebrow">Project details</p>
+        <h1 style="overflow-wrap: anywhere;">@Model.Title</h1>
+        <p>Project #@Model.ProjectID</p>
+    </div>
+
+    <div class="panel">
+        <h2>Description</h2>
+
+        @if (string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="text-muted">No description provided.</p>
+        }
+        else
+        {
+            <p style="white-space: pre-wrap; overflow-wrap: anywhere;">@Model.Description</p>
+        }
+
+        <dl>
+            <dt>Budget</dt>
+            <dd>@(Model.Budget?.ToString("N2") ?? "Not specified")</dd>
+
+            <dt>Posted date</dt>
+            <dd>@(Model.PostedDate?.ToString("dd MMM yyyy") ?? "Not specified")</dd>
+
+            <dt>Deadline</dt>
+            <dd>@(Model.Deadline?.ToString("dd MMM yyyy") ?? "Not specified")</dd>
+
+            <dt>Status</dt>
+            <dd>
+                @(string.IsNullOrWhiteSpace(Model.ProjectStatus)
+                    ? "Not specified"
+                    : Model.ProjectStatus)
+            </dd>
+        </dl>
+
+        <a asp-controller="Project"
+           asp-action="MyProjects"
+           class="btn btn-secondary">
+            Back to my projects
+        </a>
+    </div>
+</section>

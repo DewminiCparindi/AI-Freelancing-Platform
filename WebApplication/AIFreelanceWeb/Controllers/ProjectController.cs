@@ -118,6 +118,85 @@ namespace AIFreelanceWeb.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            if (id <= 0)
+            {
+                return NotFound();
+            }
+
+            string? userIdText =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(userIdText, out int userId) || userId <= 0)
+            {
+                return Forbid();
+            }
+
+            try
+            {
+                using var connection = _database.CreateConnection();
+                await connection.OpenAsync();
+
+                const string sql = @"
+            SELECT p.ProjectID, p.Title, p.Description,
+                   p.Budget, p.PostedDate, p.Deadline,
+                   p.ProjectStatus
+            FROM dbo.Projects p
+            INNER JOIN dbo.Clients c ON c.ClientID = p.ClientID
+            INNER JOIN dbo.Users u ON u.UserID = c.UserID
+            INNER JOIN dbo.Roles r ON r.RoleID = u.RoleID
+            WHERE p.ProjectID = @ProjectID
+              AND u.UserID = @UserID
+              AND u.AccountStatus = 'Active'
+              AND r.RoleName = 'Client';";
+
+                using var command = new SqlCommand(sql, connection);
+
+                command.Parameters.Add(
+                    "@ProjectID", SqlDbType.Int).Value = id;
+
+                command.Parameters.Add(
+                    "@UserID", SqlDbType.Int).Value = userId;
+
+                using var reader = await command.ExecuteReaderAsync();
+
+                if (!await reader.ReadAsync())
+                {
+                    // Also hides projects belonging to another client.
+                    return NotFound();
+                }
+
+                var project = new ProjectDetailsViewModel
+                {
+                    ProjectID = reader.GetInt32(0),
+                    Title = reader.GetString(1),
+                    Description = reader.IsDBNull(2)
+                        ? null : reader.GetString(2),
+                    Budget = reader.IsDBNull(3)
+                        ? null : reader.GetDecimal(3),
+                    PostedDate = reader.IsDBNull(4)
+                        ? null : reader.GetDateTime(4),
+                    Deadline = reader.IsDBNull(5)
+                        ? null : reader.GetDateTime(5),
+                    ProjectStatus = reader.IsDBNull(6)
+                        ? string.Empty : reader.GetString(6)
+                };
+
+                return View(project);
+            }
+            catch (SqlException ex)
+            {
+                _logger.LogError(
+                    ex, "Database error while loading project {ProjectID}.", id);
+
+                return StatusCode(
+                    503,
+                    "Project details could not be loaded. Please try again.");
+            }
+        }
+
+        [HttpGet]
         public IActionResult Create()
         {
             return View(new ProjectFormViewModel());
