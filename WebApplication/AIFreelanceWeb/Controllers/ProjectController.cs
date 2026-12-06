@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
+using System.Collections.Generic;
 
 namespace AIFreelanceWeb.Controllers
 {
@@ -23,6 +24,97 @@ namespace AIFreelanceWeb.Controllers
         {
             _database = database;
             _logger = logger;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> MyProjects()
+        {
+            string? userIdText =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(userIdText, out int userId) || userId <= 0)
+            {
+                return Forbid();
+            }
+
+            var projects = new List<ProjectListItemViewModel>();
+
+            try
+            {
+                using var connection = _database.CreateConnection();
+                await connection.OpenAsync();
+
+                // Confirm that the signed-in user is still an active client.
+                const string clientSql = @"
+            SELECT c.ClientID
+            FROM dbo.Clients c
+            INNER JOIN dbo.Users u ON u.UserID = c.UserID
+            INNER JOIN dbo.Roles r ON r.RoleID = u.RoleID
+            WHERE u.UserID = @UserID
+              AND u.AccountStatus = 'Active'
+              AND r.RoleName = 'Client';";
+
+                using var clientCommand = new SqlCommand(
+                    clientSql, connection);
+
+                clientCommand.Parameters.Add(
+                    "@UserID", SqlDbType.Int).Value = userId;
+
+                object? clientResult =
+                    await clientCommand.ExecuteScalarAsync();
+
+                if (clientResult is not int clientId)
+                {
+                    return Forbid();
+                }
+
+                // Only retrieve projects owned by this client.
+                const string projectsSql = @"
+            SELECT ProjectID, Title, Budget,
+                   PostedDate, Deadline, ProjectStatus
+            FROM dbo.Projects
+            WHERE ClientID = @ClientID
+            ORDER BY PostedDate DESC, ProjectID DESC;";
+
+                using var command = new SqlCommand(
+                    projectsSql, connection);
+
+                command.Parameters.Add(
+                    "@ClientID", SqlDbType.Int).Value = clientId;
+
+                using var reader = await command.ExecuteReaderAsync();
+
+                while (await reader.ReadAsync())
+                {
+                    projects.Add(new ProjectListItemViewModel
+                    {
+                        ProjectID = reader.GetInt32(0),
+                        Title = reader.GetString(1),
+                        Budget = reader.IsDBNull(2)
+                            ? null : reader.GetDecimal(2),
+                        PostedDate = reader.IsDBNull(3)
+                            ? null : reader.GetDateTime(3),
+                        Deadline = reader.IsDBNull(4)
+                            ? null : reader.GetDateTime(4),
+                        ProjectStatus = reader.IsDBNull(5)
+                            ? string.Empty : reader.GetString(5)
+                    });
+                }
+
+                return View(projects);
+            }
+            catch (SqlException ex)
+            {
+                _logger.LogError(
+                    ex, "Database error while loading client projects.");
+
+                Response.StatusCode = 503;
+
+                ViewData["LoadError"] =
+                    "Your projects could not be loaded. Please try again.";
+
+                return View(new List<ProjectListItemViewModel>());
+            }
         }
 
         [HttpGet]
@@ -98,8 +190,9 @@ namespace AIFreelanceWeb.Controllers
                 TempData["SuccessMessage"] =
                     $"Project #{projectId} was created successfully.";
 
-                // Redirect so refreshing does not resubmit the form.
-                return RedirectToAction(nameof(Create));
+                // Show the client's projects after successful creation.
+                return RedirectToAction(nameof(MyProjects));
+
             }
             catch (SqlException ex) when (
                 ex.Number >= 50001 && ex.Number <= 50006)

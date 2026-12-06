@@ -1,0 +1,89 @@
+﻿@model System.Collections.Generic.List<AIFreelanceWeb.Models.ProjectListItemViewModel>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "My Projects";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<section>
+    <div class="page-heading">
+        <p class="eyebrow">Project management</p>
+        <h1>My Projects</h1>
+        <p>View the projects you have created.</p>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success" role="status">
+            @successMessage
+        </div>
+    }
+
+    <p>
+        <a asp-controller="Project"
+           asp-action="Create"
+           class="btn btn-primary">
+            Create a project
+        </a>
+    </p>
+
+    @if (ViewData["LoadError"] is string loadError)
+    {
+        <div class="panel" role="alert">
+            <p>@loadError</p>
+            <a asp-controller="Project"
+               asp-action="MyProjects"
+               class="btn btn-secondary">
+                Try again
+            </a>
+        </div>
+    }
+    else if (Model.Count == 0)
+    {
+        <div class="panel">
+            <h2>No projects yet</h2>
+            <p class="text-muted">
+                Select Create a project to post your first project.
+            </p>
+        </div>
+    }
+    else
+    {
+        <div class="dashboard-grid">
+            @foreach (var project in Model)
+            {
+                <article class="feature-card">
+                    <h2>@project.Title</h2>
+
+                    <dl>
+                        <dt>Project ID</dt>
+                        <dd>@project.ProjectID</dd>
+
+                        <dt>Budget</dt>
+                        <dd>
+                            @(project.Budget?.ToString("N2") ?? "Not specified")
+                        </dd>
+
+                        <dt>Posted date</dt>
+                        <dd>
+                            @(project.PostedDate?.ToString("dd MMM yyyy") ?? "Not specified")
+                        </dd>
+
+                        <dt>Deadline</dt>
+                        <dd>
+                            @(project.Deadline?.ToString("dd MMM yyyy") ?? "Not specified")
+                        </dd>
+
+                        <dt>Status</dt>
+                        <dd>
+                            @(string.IsNullOrWhiteSpace(project.ProjectStatus)
+                                ? "Not specified"
+                                : project.ProjectStatus)
+                        </dd>
+                    </dl>
+                </article>
+            }
+        </div>
+    }
+</section>
