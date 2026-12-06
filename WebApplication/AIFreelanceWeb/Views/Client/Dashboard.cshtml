@@ -1,0 +1,56 @@
+﻿@{
+    ViewData["Title"] = "Client Dashboard";
+}
+
+<div class="container py-5">
+
+    <div class="text-center mb-5">
+
+        <h1>
+            Welcome, @ViewBag.ClientName!
+        </h1>
+
+        <p class="text-secondary">
+            Welcome to your AI Freelance Client Portal.
+        </p>
+
+    </div>
+
+    <div class="card p-4 text-center">
+
+
+        <h3>Client Dashboard</h3>
+        <a asp-controller="Client"
+           asp-action="Profile"
+           class="btn btn-primary">
+            Manage My Profile
+        </a>
+
+        <a asp-controller="Client"
+           asp-action="Services"
+           class="btn btn-success">
+
+            Explore AI Services
+
+        </a>
+        <p>
+            Manage your organization and explore AI services.
+        </p>
+
+        <p class="text-secondary">
+            Your client dashboard is ready for further development.
+        </p>
+
+        <form asp-controller="Client"
+              asp-action="Logout"
+              method="post">
+
+            <button type="submit" class="btn btn-danger">
+                Logout
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
