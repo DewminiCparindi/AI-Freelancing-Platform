@@ -1,0 +1,290 @@
+@model AIFreelanceWeb.Models.ClientRegistrationViewModel
+
+@{
+    ViewData["Title"] = "Client Registration";
+}
+
+<style>
+    .client-register-wrapper {
+        min-height: 85vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 45px 15px;
+    }
+
+    .client-register-card {
+        width: 100%;
+        max-width: 650px;
+        background: #182237;
+        border: 1px solid #293750;
+        border-radius: 18px;
+        padding: 38px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+    }
+
+    .client-register-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .client-register-header .subtitle {
+        color: #06b6d4;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+    }
+
+    .client-register-header h1 {
+        color: #ffffff;
+        font-size: 30px;
+        font-weight: 700;
+        margin: 12px 0;
+    }
+
+    .client-register-header p {
+        color: #a0aec0;
+        font-size: 14px;
+    }
+
+    .client-form-label {
+        display: block;
+        color: #e2e8f0;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .client-form-control {
+        width: 100%;
+        padding: 12px 14px;
+        background: #0f172a;
+        color: #ffffff;
+        border: 1px solid #334155;
+        border-radius: 9px;
+        margin-bottom: 5px;
+        outline: none;
+    }
+
+    .client-form-control:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+    }
+
+    .client-form-control::placeholder {
+        color: #64748b;
+    }
+
+    .client-form-group {
+        margin-bottom: 20px;
+    }
+
+    .client-register-button {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 9px;
+        background: #3b82f6;
+        color: white;
+        font-weight: 700;
+        font-size: 15px;
+        margin-top: 8px;
+        transition: 0.3s;
+    }
+
+    .client-register-button:hover {
+        background: #2563eb;
+        transform: translateY(-2px);
+    }
+
+    .client-validation {
+        color: #f87171;
+        font-size: 12px;
+    }
+
+    .client-message {
+        background: #064e3b;
+        color: #a7f3d0;
+        border: 1px solid #047857;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 20px;
+    }
+
+    .client-error-summary {
+        color: #fca5a5;
+        margin-bottom: 15px;
+    }
+
+    .client-login-text {
+        text-align: center;
+        color: #94a3b8;
+        margin-top: 25px;
+        font-size: 14px;
+    }
+
+    @@media (max-width: 576px) {
+        .client-register-card {
+            padding: 24px 18px;
+        }
+    }
+</style>
+
+<div class="client-register-wrapper">
+
+    <div class="client-register-card">
+
+        <div class="client-register-header">
+
+            <span class="subtitle">CLIENT PORTAL</span>
+
+            <h1>Create Your Account</h1>
+
+            <p>
+                Register your organization and start exploring
+                AI freelancing services.
+            </p>
+
+        </div>
+
+        @if (ViewBag.Message != null)
+        {
+            <div class="client-message">
+                @ViewBag.Message
+            </div>
+        }
+
+        <div asp-validation-summary="ModelOnly"
+             class="client-error-summary">
+        </div>
+
+        <form asp-controller="Client"
+              asp-action="Register"
+              method="post">
+
+            <div class="client-form-group">
+
+                <label asp-for="FullName"
+                       class="client-form-label">
+                    Full Name
+                </label>
+
+                <input asp-for="FullName"
+                       class="client-form-control"
+                       placeholder="Enter your full name"
+                       autocomplete="name" />
+
+                <span asp-validation-for="FullName"
+                      class="client-validation"></span>
+
+            </div>
+
+
+            <div class="client-form-group">
+
+                <label asp-for="Email"
+                       class="client-form-label">
+                    Email Address
+                </label>
+
+                <input asp-for="Email"
+                       class="client-form-control"
+                       placeholder="name@example.com"
+                       autocomplete="email" />
+
+                <span asp-validation-for="Email"
+                      class="client-validation"></span>
+
+            </div>
+
+
+            <div class="client-form-group">
+
+                <label asp-for="Password"
+                       class="client-form-label">
+                    Password
+                </label>
+
+                <input asp-for="Password"
+                       type="password"
+                       class="client-form-control"
+                       placeholder="Create a password"
+                       autocomplete="new-password" />
+
+                <span asp-validation-for="Password"
+                      class="client-validation"></span>
+
+            </div>
+
+
+            <div class="client-form-group">
+
+                <label asp-for="ConfirmPassword"
+                       class="client-form-label">
+                    Confirm Password
+                </label>
+
+                <input asp-for="ConfirmPassword"
+                       type="password"
+                       class="client-form-control"
+                       placeholder="Confirm your password"
+                       autocomplete="new-password" />
+
+                <span asp-validation-for="ConfirmPassword"
+                      class="client-validation"></span>
+
+            </div>
+
+
+            <div class="client-form-group">
+
+                <label asp-for="OrganizationName"
+                       class="client-form-label">
+                    Organization Name
+                </label>
+
+                <input asp-for="OrganizationName"
+                       class="client-form-control"
+                       placeholder="Enter your company name" />
+
+                <span asp-validation-for="OrganizationName"
+                      class="client-validation"></span>
+
+            </div>
+
+
+            <div class="client-form-group">
+
+                <label asp-for="ContactNumber"
+                       class="client-form-label">
+                    Contact Number
+                </label>
+
+                <input asp-for="ContactNumber"
+                       class="client-form-control"
+                       placeholder="Enter your contact number"
+                       autocomplete="tel" />
+
+                <span asp-validation-for="ContactNumber"
+                      class="client-validation"></span>
+
+            </div>
+
+
+            <button type="submit"
+                    class="client-register-button">
+                Create Client Account
+            </button>
+
+        </form>
+
+        <div class="client-login-text">
+            Your client account will be securely registered.
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

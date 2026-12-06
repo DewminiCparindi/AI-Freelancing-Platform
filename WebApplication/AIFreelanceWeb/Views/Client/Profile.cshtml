@@ -1,0 +1,223 @@
+﻿@model AIFreelanceWeb.Models.ClientProfileViewModel
+
+@{
+    ViewData["Title"] = "My Client Profile";
+}
+
+<style>
+    .profile-wrapper {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 45px 15px;
+    }
+
+    .profile-card {
+        width: 100%;
+        max-width: 650px;
+        background: #182237;
+        border: 1px solid #293750;
+        border-radius: 18px;
+        padding: 38px;
+        box-shadow: 0 15px 40px rgba(0,0,0,.25);
+    }
+
+    .profile-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+        .profile-header h1 {
+            color: white;
+            font-size: 29px;
+            font-weight: 700;
+        }
+
+        .profile-header p {
+            color: #94a3b8;
+        }
+
+    .profile-label {
+        display: block;
+        color: #e2e8f0;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .profile-input {
+        width: 100%;
+        padding: 12px;
+        background: #0f172a;
+        color: white;
+        border: 1px solid #334155;
+        border-radius: 9px;
+    }
+
+        .profile-input:focus {
+            border-color: #3b82f6;
+            outline: none;
+        }
+
+    .profile-group {
+        margin-bottom: 20px;
+    }
+
+    .profile-button {
+        width: 100%;
+        padding: 13px;
+        background: #3b82f6;
+        color: white;
+        border: none;
+        border-radius: 9px;
+        font-weight: 700;
+    }
+
+        .profile-button:hover {
+            background: #2563eb;
+        }
+
+    .profile-success {
+        background: #064e3b;
+        color: #a7f3d0;
+        padding: 13px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .profile-error {
+        color: #f87171;
+        font-size: 13px;
+    }
+
+    .profile-back {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+        .profile-back a {
+            color: #06b6d4;
+            text-decoration: none;
+        }
+
+    @@media(max-width: 576px) {
+        .profile-card {
+            padding: 24px 18px;
+        }
+    }
+</style>
+
+<div class="profile-wrapper">
+
+    <div class="profile-card">
+
+        <div class="profile-header">
+
+            <h1>My Client Profile</h1>
+
+            <p>Manage your personal and organization information.</p>
+
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="profile-success">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <div asp-validation-summary="ModelOnly"
+             class="profile-error">
+        </div>
+
+        <form asp-controller="Client"
+              asp-action="Profile"
+              method="post">
+
+            <div class="profile-group">
+
+                <label asp-for="FullName"
+                       class="profile-label">
+                    Full Name
+                </label>
+
+                <input asp-for="FullName"
+                       class="profile-input" />
+
+                <span asp-validation-for="FullName"
+                      class="profile-error">
+                </span>
+
+            </div>
+
+            <div class="profile-group">
+
+                <label asp-for="Email"
+                       class="profile-label">
+                    Email Address
+                </label>
+
+                <input asp-for="Email"
+                       class="profile-input" />
+
+                <span asp-validation-for="Email"
+                      class="profile-error">
+                </span>
+
+            </div>
+
+            <div class="profile-group">
+
+                <label asp-for="OrganizationName"
+                       class="profile-label">
+                    Organization Name
+                </label>
+
+                <input asp-for="OrganizationName"
+                       class="profile-input" />
+
+                <span asp-validation-for="OrganizationName"
+                      class="profile-error">
+                </span>
+
+            </div>
+
+            <div class="profile-group">
+
+                <label asp-for="ContactNumber"
+                       class="profile-label">
+                    Contact Number
+                </label>
+
+                <input asp-for="ContactNumber"
+                       class="profile-input" />
+
+                <span asp-validation-for="ContactNumber"
+                      class="profile-error">
+                </span>
+
+            </div>
+
+            <button type="submit"
+                    class="profile-button">
+                Save Profile Changes
+            </button>
+
+        </form>
+
+        <div class="profile-back">
+
+            <a asp-controller="Client"
+               asp-action="Dashboard">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

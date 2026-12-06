@@ -10,9 +10,10 @@ builder.Services.AddAuthentication(
     CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
+        // Default login page
         options.LoginPath = "/Freelancer/Login";
 
-        options.AccessDeniedPath = "/Freelancer/Login";
+        options.AccessDeniedPath = "/Home/Index";
 
         options.Cookie.Name = "AIFreelance.Auth";
 
@@ -21,6 +22,26 @@ builder.Services.AddAuthentication(
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
 
         options.SlidingExpiration = true;
+
+        // Redirect clients and freelancers to their own login pages
+        options.Events.OnRedirectToLogin = context =>
+        {
+            var requestedPath = context.Request.Path;
+
+            string loginPath = requestedPath.StartsWithSegments("/Client")
+                ? "/Client/Login"
+                : "/Freelancer/Login";
+
+            string returnUrl =
+                context.Request.PathBase +
+                context.Request.Path +
+                context.Request.QueryString;
+
+            context.Response.Redirect(
+                $"{loginPath}?ReturnUrl={Uri.EscapeDataString(returnUrl)}");
+
+            return Task.CompletedTask;
+        };
     });
 
 builder.Services.AddAuthorization();
