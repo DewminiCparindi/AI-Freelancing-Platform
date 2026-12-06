@@ -940,6 +940,279 @@ namespace AIFreelanceWeb.Controllers
         }
 
         [HttpGet]
+        public async Task<IActionResult> EditRequirement(int id)
+        {
+            // Here, id identifies the requirement.
+            if (id <= 0)
+            {
+                return NotFound();
+            }
+
+            string? userIdText =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(userIdText, out int userId) || userId <= 0)
+            {
+                return Forbid();
+            }
+
+            try
+            {
+                using var connection = _database.CreateConnection();
+                await connection.OpenAsync();
+
+                const string sql = @"
+            SELECT pr.RequirementID, pr.ProjectID,
+                   pr.SkillID, pr.Description,
+                   p.Title, p.ProjectStatus
+            FROM dbo.Project_Requirements pr
+            INNER JOIN dbo.Projects p ON p.ProjectID = pr.ProjectID
+            INNER JOIN dbo.Clients c ON c.ClientID = p.ClientID
+            INNER JOIN dbo.Users u ON u.UserID = c.UserID
+            INNER JOIN dbo.Roles r ON r.RoleID = u.RoleID
+            WHERE pr.RequirementID = @RequirementID
+              AND u.UserID = @UserID
+              AND u.AccountStatus = 'Active'
+              AND r.RoleName = 'Client';";
+
+                using var command = new SqlCommand(sql, connection);
+
+                command.Parameters.Add(
+                    "@RequirementID", SqlDbType.Int).Value = id;
+
+                command.Parameters.Add(
+                    "@UserID", SqlDbType.Int).Value = userId;
+
+                ProjectRequirementEditViewModel model;
+
+                using (var reader = await command.ExecuteReaderAsync())
+                {
+                    if (!await reader.ReadAsync())
+                    {
+                        return NotFound();
+                    }
+
+                    string? status = reader.IsDBNull(5)
+                        ? null : reader.GetString(5);
+
+                    if (!string.Equals(
+                        status, "Open", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return StatusCode(
+                            409,
+                            "Requirements can only be edited on open projects.");
+                    }
+
+                    model = new ProjectRequirementEditViewModel
+                    {
+                        RequirementID = reader.GetInt32(0),
+                        ProjectID = reader.GetInt32(1),
+                        SkillID = reader.GetInt32(2),
+                        Description = reader.IsDBNull(3)
+                            ? null : reader.GetString(3),
+                        ProjectTitle = reader.GetString(4)
+                    };
+                }
+
+                await LoadRequirementSkillsAsync(connection, model);
+
+                return View(model);
+            }
+            catch (SqlException ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Database error while loading requirement {RequirementID} for editing.",
+                    id);
+
+                return StatusCode(
+                    503,
+                    "The requirement edit form could not be loaded. Please try again.");
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditRequirement(
+    int id, ProjectRequirementEditViewModel model)
+        {
+            if (id <= 0 || id != model.RequirementID)
+            {
+                return BadRequest();
+            }
+
+            string? userIdText =
+                User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(userIdText, out int userId) || userId <= 0)
+            {
+                return Forbid();
+            }
+
+            try
+            {
+                using var connection = _database.CreateConnection();
+                await connection.OpenAsync();
+
+                // Retrieve the requirement's actual project and owner.
+                const string lookupSql = @"
+            SELECT pr.ProjectID, p.Title, p.ProjectStatus
+            FROM dbo.Project_Requirements pr
+            INNER JOIN dbo.Projects p ON p.ProjectID = pr.ProjectID
+            INNER JOIN dbo.Clients c ON c.ClientID = p.ClientID
+            INNER JOIN dbo.Users u ON u.UserID = c.UserID
+            INNER JOIN dbo.Roles r ON r.RoleID = u.RoleID
+            WHERE pr.RequirementID = @RequirementID
+              AND u.UserID = @UserID
+              AND u.AccountStatus = 'Active'
+              AND r.RoleName = 'Client';";
+
+                using (var lookupCommand =
+                    new SqlCommand(lookupSql, connection))
+                {
+                    lookupCommand.Parameters.Add(
+                        "@RequirementID", SqlDbType.Int).Value = id;
+
+                    lookupCommand.Parameters.Add(
+                        "@UserID", SqlDbType.Int).Value = userId;
+
+                    using var reader =
+                        await lookupCommand.ExecuteReaderAsync();
+
+                    if (!await reader.ReadAsync())
+                    {
+                        return NotFound();
+                    }
+
+                    int actualProjectId = reader.GetInt32(0);
+
+                    if (model.ProjectID != actualProjectId)
+                    {
+                        return BadRequest();
+                    }
+
+                    model.ProjectTitle = reader.GetString(1);
+
+                    string? status = reader.IsDBNull(2)
+                        ? null : reader.GetString(2);
+
+                    if (!string.Equals(
+                        status, "Open", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return StatusCode(
+                            409,
+                            "Requirements can only be edited on open projects.");
+                    }
+                }
+
+                await LoadRequirementSkillsAsync(connection, model);
+
+                if (model.SkillID.HasValue &&
+                    !model.Skills.Exists(
+                        skill => skill.Value == model.SkillID.Value.ToString()))
+                {
+                    ModelState.AddModelError(
+                        nameof(model.SkillID),
+                        "Select an existing skill.");
+                }
+
+                if (!ModelState.IsValid)
+                {
+                    return View(model);
+                }
+
+                const string updateSql = @"
+            SET NOCOUNT ON;
+
+            IF DATALENGTH(@Description) > 255
+            BEGIN
+                ;THROW 51030,
+                    'Requirement description cannot exceed 255 bytes.', 1;
+            END;
+
+            UPDATE pr
+            SET SkillID = s.SkillID,
+                Description = @Description
+            OUTPUT INSERTED.RequirementID
+            FROM dbo.Project_Requirements pr
+            INNER JOIN dbo.Projects p ON p.ProjectID = pr.ProjectID
+            INNER JOIN dbo.Clients c ON c.ClientID = p.ClientID
+            INNER JOIN dbo.Users u ON u.UserID = c.UserID
+            INNER JOIN dbo.Roles r ON r.RoleID = u.RoleID
+            CROSS JOIN dbo.Skills s
+            WHERE pr.RequirementID = @RequirementID
+              AND pr.ProjectID = @ProjectID
+              AND u.UserID = @UserID
+              AND u.AccountStatus = 'Active'
+              AND r.RoleName = 'Client'
+              AND p.ProjectStatus = 'Open'
+              AND s.SkillID = @SkillID;";
+
+                using var command = new SqlCommand(updateSql, connection);
+
+                command.Parameters.Add(
+                    "@RequirementID", SqlDbType.Int).Value = id;
+
+                command.Parameters.Add(
+                    "@ProjectID", SqlDbType.Int).Value = model.ProjectID;
+
+                command.Parameters.Add(
+                    "@UserID", SqlDbType.Int).Value = userId;
+
+                command.Parameters.Add(
+                    "@SkillID", SqlDbType.Int).Value = model.SkillID!.Value;
+
+                command.Parameters.Add(
+                    "@Description", SqlDbType.VarChar, -1).Value =
+                    string.IsNullOrWhiteSpace(model.Description)
+                        ? (object)DBNull.Value
+                        : model.Description.Trim();
+
+                try
+                {
+                    object? result = await command.ExecuteScalarAsync();
+
+                    if (result is not int)
+                    {
+                        Response.StatusCode = 409;
+
+                        ModelState.AddModelError(
+                            string.Empty,
+                            "Changes were not saved. The requirement, project " +
+                            "or selected skill may have changed. Reload the page.");
+
+                        return View(model);
+                    }
+                }
+                catch (SqlException ex) when (ex.Number == 51030)
+                {
+                    ModelState.AddModelError(
+                        nameof(model.Description), ex.Message);
+
+                    return View(model);
+                }
+
+                TempData["SuccessMessage"] =
+                    "Project requirement updated successfully.";
+
+                return RedirectToAction(
+                    nameof(Details), new { id = model.ProjectID });
+            }
+            catch (SqlException ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Database error while updating requirement {RequirementID}.",
+                    id);
+
+                return StatusCode(
+                    503,
+                    "The requirement could not be updated. Please return to " +
+                    "the project details and check it before retrying.");
+            }
+        }
+
+        [HttpGet]
         public IActionResult Create()
         {
             return View(new ProjectFormViewModel());

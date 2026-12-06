@@ -4,6 +4,11 @@
 @{
     ViewData["Title"] = "Project Details";
     Layout = "/Views/Shared/_Layout.cshtml";
+
+    bool isOpen = string.Equals(
+        Model.ProjectStatus,
+        "Open",
+        System.StringComparison.OrdinalIgnoreCase);
 }
 
 <section class="page-narrow" style="margin-inline: auto;">
@@ -15,9 +20,9 @@
 
     @if (TempData["SuccessMessage"] is string successMessage)
     {
-    <div class="alert alert-success" role="status">
-    @successMessage
-    </div>
+        <div class="alert alert-success" role="status">
+            @successMessage
+        </div>
     }
 
     <div class="panel">
@@ -51,50 +56,62 @@
         </dl>
 
         <h2>Requirements</h2>
+
         @if (Model.Requirements.Count == 0)
         {
-        <p class="text-muted">No requirements have been added yet.</p>
+            <p class="text-muted">
+                No requirements have been added yet.
+            </p>
         }
         else
         {
-        <ul>
-        @foreach (var requirement in Model.Requirements)
-        {
-        <li>
-        <strong>@requirement.SkillName</strong>
-        
-        @if (!string.IsNullOrWhiteSpace(requirement.Description))
-        {
-        <p style="white-space: pre-wrap; overflow-wrap: anywhere;">@requirement.Description</p>
-        }
-        </li>
-        }
-        </ul>
+            <ul>
+                @foreach (var requirement in Model.Requirements)
+                {
+                    <li>
+                        <strong>@requirement.SkillName</strong>
+
+                        @if (!string.IsNullOrWhiteSpace(requirement.Description))
+                        {
+                            <p style="white-space: pre-wrap; overflow-wrap: anywhere;">@requirement.Description</p>
+                        }
+
+                        @if (isOpen)
+                        {
+                            <a asp-controller="Project"
+                               asp-action="EditRequirement"
+                               asp-route-id="@requirement.RequirementID"
+                               class="btn btn-secondary">
+                                Edit requirement
+                            </a>
+                        }
+                    </li>
+                }
+            </ul>
         }
 
-        @if (string.Equals(
-        Model.ProjectStatus, "Open",
-        System.StringComparison.OrdinalIgnoreCase))
+        @if (isOpen)
         {
-        <a asp-controller="Project"
-        asp-action="Edit"
-        asp-route-id="@Model.ProjectID"
-        class="btn btn-primary">
-        Edit project
-        </a>
-        <a asp-controller="Project"
-        asp-action="AddRequirement"
-        asp-route-id="@Model.ProjectID"
-        class="btn btn-primary">
-        Add requirement
-        </a>
+            <a asp-controller="Project"
+               asp-action="Edit"
+               asp-route-id="@Model.ProjectID"
+               class="btn btn-primary">
+                Edit project
+            </a>
+
+            <a asp-controller="Project"
+               asp-action="AddRequirement"
+               asp-route-id="@Model.ProjectID"
+               class="btn btn-primary">
+                Add requirement
+            </a>
         }
 
         <a asp-controller="Project"
-        asp-action="Delete"
-        asp-route-id="@Model.ProjectID"
-        class="btn btn-secondary">
-        Review deletion
+           asp-action="Delete"
+           asp-route-id="@Model.ProjectID"
+           class="btn btn-secondary">
+            Review deletion
         </a>
 
         <a asp-controller="Project"
