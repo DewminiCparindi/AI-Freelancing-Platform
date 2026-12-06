@@ -78,13 +78,19 @@
 
                         @if (isOpen)
                         {
-                            <a asp-controller="Project"
-                               asp-action="EditRequirement"
-                               asp-route-id="@requirement.RequirementID"
-                               class="btn btn-secondary">
-                                Edit requirement
-                            </a>
-                        }
+                        <a asp-controller="Project"
+                        asp-action="EditRequirement"
+                        asp-route-id="@requirement.RequirementID"
+                        class="btn btn-secondary">
+                        Edit requirement
+                        </a>
+                        <a asp-controller="Project"
+                        asp-action="DeleteRequirement"
+                        asp-route-id="@requirement.RequirementID"
+                        class="btn btn-secondary">
+                        Delete requirement
+                        </a>
+                        }  
                     </li>
                 }
             </ul>
