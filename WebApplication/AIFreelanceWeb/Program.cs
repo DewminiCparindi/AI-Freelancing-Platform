@@ -19,18 +19,26 @@ builder.Services
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
 
-        // Send visitors to the login page for the requested area.
         options.Events.OnRedirectToLogin = context =>
         {
             var requestedPath = context.Request.Path;
 
-            bool isClientArea =
-                requestedPath.StartsWithSegments("/Client") ||
-                requestedPath.StartsWithSegments("/Project");
+            string loginPath;
 
-            string loginPath = isClientArea
-                ? "/Client/Login"
-                : "/Freelancer/Login";
+            if (requestedPath.StartsWithSegments("/Admin"))
+            {
+                loginPath = "/Admin/Login";
+            }
+            else if (
+                requestedPath.StartsWithSegments("/Client") ||
+                requestedPath.StartsWithSegments("/Project"))
+            {
+                loginPath = "/Client/Login";
+            }
+            else
+            {
+                loginPath = "/Freelancer/Login";
+            }
 
             string returnUrl =
                 context.Request.PathBase.ToString() +

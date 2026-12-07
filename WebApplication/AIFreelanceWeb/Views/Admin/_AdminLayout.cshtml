@@ -1,0 +1,154 @@
+@{
+    Layout = null;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - AI Freelance</title>
+
+    <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                font-family: Arial, sans-serif;
+                background: #111827;
+                color: #ffffff;
+            }
+
+            .admin-sidebar {
+                width: 260px;
+                height: 100vh;
+                position: fixed;
+                top: 0;
+                left: 0;
+                background: #111827;
+                border-right: 1px solid #334155;
+                padding: 28px;
+                overflow-y: auto;
+            }
+
+            .admin-logo {
+                font-size: 28px;
+                font-weight: bold;
+                margin-bottom: 50px;
+            }
+
+                .admin-logo span {
+                    color: #06b6d4;
+                }
+
+            .admin-label {
+                font-size: 16px;
+                margin-bottom: 20px;
+            }
+
+            .admin-nav a {
+                display: block;
+                color: #cbd5e1;
+                text-decoration: none;
+                padding: 18px 16px;
+                margin-bottom: 12px;
+                border-radius: 8px;
+                transition: 0.2s;
+            }
+
+                .admin-nav a:hover,
+                .admin-nav a.active {
+                    background: #0891b2;
+                    color: white;
+                }
+
+            .admin-logout {
+                width: 100%;
+                padding: 14px;
+                background: #dc2626;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                margin-top: 25px;
+                font-size: 15px;
+            }
+
+                .admin-logout:hover {
+                    background: #b91c1c;
+                }
+
+            .admin-main {
+                margin-left: 260px;
+                padding: 25px;
+                min-height: 100vh;
+            }
+    </style>
+</head>
+
+<body>
+
+    <aside class="admin-sidebar">
+
+        <div class="admin-logo">
+            AI<span>Freelance.</span>
+        </div>
+
+        <div class="admin-label">
+            ADMIN PORTAL
+        </div>
+
+        <nav class="admin-nav">
+
+            <a asp-controller="Admin"
+               asp-action="Dashboard"
+               class="@(currentAction == "Dashboard" ? "active" : "")">
+                Dashboard
+            </a>
+
+            <a asp-controller="Admin"
+               asp-action="Users"
+               class="@(currentAction == "Users" ? "active" : "")">
+                User Management
+            </a>
+
+            <a asp-controller="Admin"
+               asp-action="Complaints"
+               class="@(currentAction == "Complaints" ? "active" : "")">
+                Complaints
+            </a>
+
+            <a asp-controller="Admin"
+               asp-action="Reports"
+               class="@(currentAction == "Reports" ? "active" : "")">
+                Reports &amp; Analytics
+            </a>
+
+        </nav>
+
+        <form asp-controller="Admin"
+              asp-action="Logout"
+              method="post">
+
+            <button type="submit" class="admin-logout">
+                Logout
+            </button>
+
+        </form>
+
+    </aside>
+
+    <main class="admin-main">
+
+        @RenderBody()
+
+    </main>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

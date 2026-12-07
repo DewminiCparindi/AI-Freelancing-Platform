@@ -1,0 +1,178 @@
+@model AIFreelanceWeb.Models.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = null;
+
+    var statistics = new (string Label, object Value)[]
+    {
+        ("Total Users", Model.TotalUsers),
+        ("Active Users", Model.ActiveUsers),
+        ("Clients", Model.TotalClients),
+        ("Freelancers", Model.TotalFreelancers),
+        ("Projects", Model.TotalProjects),
+        ("Open Projects", Model.OpenProjects),
+        ("Proposals", Model.TotalProposals),
+        ("Pending Proposals", Model.PendingProposals),
+        ("Assignments", Model.TotalAssignments),
+        ("Pending Assignments", Model.PendingAssignments),
+        ("Payments", Model.TotalPayments),
+        ("Completed Payments", Model.CompletedPayments),
+        ("Reviews", Model.TotalReviews),
+        ("Complaints", Model.TotalComplaints),
+        ("Pending Complaints", Model.PendingComplaints),
+        ("Resolution Rate", $"{Model.ComplaintResolutionRate:F2}%"),
+        ("Average Rating", $"{Model.AverageReviewRating:F2}/5"),
+        ("Completed Payment Amount", Model.TotalCompletedPaymentAmount.ToString("N2")),
+        ("Pending Payment Amount", Model.TotalPendingPaymentAmount.ToString("N2"))
+    };
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Dashboard - AI Freelance</title>
+    <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                background: #0f172a;
+                color: #f8fafc;
+                font-family: Arial, sans-serif;
+            }
+
+            .sidebar {
+                width: 240px;
+                position: fixed;
+                height: 100vh;
+                background: #111827;
+                padding: 25px;
+                border-right: 1px solid #334155;
+            }
+
+            .brand {
+                font-size: 25px;
+                font-weight: bold;
+                margin-bottom: 40px;
+            }
+
+                .brand span {
+                    color: #06b6d4;
+                }
+
+            .sidebar a {
+                display: block;
+                padding: 15px;
+                margin-bottom: 10px;
+                color: #cbd5e1;
+                text-decoration: none;
+                border-radius: 8px;
+            }
+
+                .sidebar a:hover, .sidebar .active {
+                    background: #0891b2;
+                    color: white;
+                }
+
+            .main {
+                margin-left: 240px;
+                padding: 35px;
+            }
+
+            .subtitle {
+                color: #94a3b8;
+                margin-bottom: 30px;
+            }
+
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+                gap: 20px;
+            }
+
+            .stat-card {
+                background: #1e293b;
+                border: 1px solid #334155;
+                border-radius: 14px;
+                padding: 25px;
+            }
+
+                .stat-card h3 {
+                    font-size: 15px;
+                    color: #94a3b8;
+                    margin-top: 0;
+                }
+
+                .stat-card strong {
+                    font-size: 30px;
+                    color: #22d3ee;
+                }
+
+            .logout {
+                width: 100%;
+                padding: 13px;
+                background: #dc2626;
+                color: white;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+                margin-top: 25px;
+            }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            AI<span>Freelance.</span>
+        </div>
+
+        <p>ADMIN PORTAL</p>
+
+        <a href="/Admin/Dashboard" class="active">
+            Dashboard
+        </a>
+
+        <a href="/Admin/Users">User Management</a>
+
+        <a href="/Admin/Complaints">Complaints</a>
+
+        <a href="/Admin/Reports">Reports & Analytics</a>
+
+        <form method="post" action="/Admin/Logout">
+            @Html.AntiForgeryToken()
+
+            <button type="submit" class="logout">
+                Logout
+            </button>
+        </form>
+    </aside>
+
+    <main class="main">
+
+        <h1>Admin Dashboard</h1>
+
+        <p class="subtitle">
+            Platform Overview, Reporting & Analytics
+        </p>
+
+        <div class="grid">
+            @foreach (var item in statistics)
+            {
+                <div class="stat-card">
+                    <h3>@item.Label</h3>
+                    <strong>@item.Value</strong>
+                </div>
+            }
+        </div>
+
+    </main>
+
+</body>
+</html>
