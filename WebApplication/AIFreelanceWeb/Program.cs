@@ -28,9 +28,11 @@ builder.Services.AddAuthentication(
         {
             var requestedPath = context.Request.Path;
 
-            string loginPath = requestedPath.StartsWithSegments("/Client")
-                ? "/Client/Login"
-                : "/Freelancer/Login";
+            string loginPath = requestedPath.StartsWithSegments("/Admin")
+      ? "/Admin/Login"
+      : requestedPath.StartsWithSegments("/Client")
+          ? "/Client/Login"
+          : "/Freelancer/Login";
 
             string returnUrl =
                 context.Request.PathBase +
