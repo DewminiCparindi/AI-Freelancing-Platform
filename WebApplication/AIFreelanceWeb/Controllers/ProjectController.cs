@@ -28,7 +28,9 @@ namespace AIFreelanceWeb.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> MyProjects()
+        public async Task<IActionResult> MyProjects(
+    string? search = null,
+    string? status = null)
         {
             string? userIdText =
                 User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -38,6 +40,18 @@ namespace AIFreelanceWeb.Controllers
                 return Forbid();
             }
 
+            search = search?.Trim() ?? string.Empty;
+            status = status?.Trim() ?? string.Empty;
+
+            if (search.Length > 255 || status.Length > 20)
+            {
+                return BadRequest("The search or status value is too long.");
+            }
+
+            ViewData["Search"] = search;
+            ViewData["Status"] = status;
+            ViewData["StatusOptions"] = new List<SelectListItem>();
+
             var projects = new List<ProjectListItemViewModel>();
 
             try
@@ -45,18 +59,17 @@ namespace AIFreelanceWeb.Controllers
                 using var connection = _database.CreateConnection();
                 await connection.OpenAsync();
 
-                // Confirm that the signed-in user is still an active client.
                 const string clientSql = @"
-            SELECT c.ClientID
-            FROM dbo.Clients c
-            INNER JOIN dbo.Users u ON u.UserID = c.UserID
-            INNER JOIN dbo.Roles r ON r.RoleID = u.RoleID
-            WHERE u.UserID = @UserID
-              AND u.AccountStatus = 'Active'
-              AND r.RoleName = 'Client';";
+SELECT c.ClientID
+FROM dbo.Clients c
+INNER JOIN dbo.Users u ON u.UserID = c.UserID
+INNER JOIN dbo.Roles r ON r.RoleID = u.RoleID
+WHERE u.UserID = @UserID
+  AND u.AccountStatus = 'Active'
+  AND r.RoleName = 'Client';";
 
-                using var clientCommand = new SqlCommand(
-                    clientSql, connection);
+                using var clientCommand =
+                    new SqlCommand(clientSql, connection);
 
                 clientCommand.Parameters.Add(
                     "@UserID", SqlDbType.Int).Value = userId;
@@ -69,19 +82,84 @@ namespace AIFreelanceWeb.Controllers
                     return Forbid();
                 }
 
-                // Only retrieve projects owned by this client.
-                const string projectsSql = @"
-            SELECT ProjectID, Title, Budget,
-                   PostedDate, Deadline, ProjectStatus
-            FROM dbo.Projects
-            WHERE ClientID = @ClientID
-            ORDER BY PostedDate DESC, ProjectID DESC;";
+                // Load available statuses from this client's projects.
+                const string statusesSql = @"
+SELECT DISTINCT ProjectStatus
+FROM dbo.Projects
+WHERE ClientID = @ClientID
+  AND ProjectStatus IS NOT NULL
+  AND LTRIM(RTRIM(ProjectStatus)) <> ''
+ORDER BY ProjectStatus;";
 
-                using var command = new SqlCommand(
-                    projectsSql, connection);
+                var statusOptions = new List<SelectListItem>();
+
+                using (var statusCommand =
+                    new SqlCommand(statusesSql, connection))
+                {
+                    statusCommand.Parameters.Add(
+                        "@ClientID", SqlDbType.Int).Value = clientId;
+
+                    using var statusReader =
+                        await statusCommand.ExecuteReaderAsync();
+
+                    while (await statusReader.ReadAsync())
+                    {
+                        string value = statusReader.GetString(0);
+
+                        statusOptions.Add(new SelectListItem
+                        {
+                            Value = value,
+                            Text = value,
+                            Selected = string.Equals(
+                                value, status,
+                                StringComparison.OrdinalIgnoreCase)
+                        });
+                    }
+                }
+
+                // Preserve an unavailable status from a bookmarked URL.
+                if (!string.IsNullOrEmpty(status) &&
+                    !statusOptions.Exists(option =>
+                        string.Equals(
+                            option.Value, status,
+                            StringComparison.OrdinalIgnoreCase)))
+                {
+                    statusOptions.Add(new SelectListItem
+                    {
+                        Value = status,
+                        Text = status + " (no current projects)",
+                        Selected = true
+                    });
+                }
+
+                ViewData["StatusOptions"] = statusOptions;
+
+                // Both filters apply only to projects owned by this client.
+                // CHARINDEX treats %, _ and [ as ordinary search characters.
+                const string projectsSql = @"
+SELECT ProjectID, Title, Budget,
+       PostedDate, Deadline, ProjectStatus
+FROM dbo.Projects
+WHERE ClientID = @ClientID
+  AND (
+      @Search = N''
+      OR CHARINDEX(@Search, Title) > 0
+      OR CHARINDEX(@Search, Description) > 0
+  )
+  AND (@Status = N'' OR ProjectStatus = @Status)
+ORDER BY PostedDate DESC, ProjectID DESC;";
+
+                using var command =
+                    new SqlCommand(projectsSql, connection);
 
                 command.Parameters.Add(
                     "@ClientID", SqlDbType.Int).Value = clientId;
+
+                command.Parameters.Add(
+                    "@Search", SqlDbType.NVarChar, 255).Value = search;
+
+                command.Parameters.Add(
+                    "@Status", SqlDbType.NVarChar, 20).Value = status;
 
                 using var reader = await command.ExecuteReaderAsync();
 
@@ -117,6 +195,10 @@ namespace AIFreelanceWeb.Controllers
                 return View(new List<ProjectListItemViewModel>());
             }
         }
+
+
+
+
 
         [HttpGet]
         public async Task<IActionResult> Details(int id)
