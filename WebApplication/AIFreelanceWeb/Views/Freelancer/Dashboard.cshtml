@@ -77,6 +77,69 @@
 
         </div>
 
+        <div class="feature-card">
+
+            <div class="feature-icon">📋</div>
+
+            <h3>Browse Projects</h3>
+
+            <p>
+                Explore available projects and submit
+                proposals based on your professional skills.
+            </p>
+
+            <a asp-controller="Proposal"
+               asp-action="BrowseProjects"
+               class="btn btn-primary">
+
+                Browse Projects
+
+            </a>
+
+        </div>
+
+        <div class="feature-card">
+
+            <div class="feature-icon">📝</div>
+
+            <h3>My Proposals</h3>
+
+            <p>
+                View your submitted proposals and
+                track their current status.
+            </p>
+
+            <a asp-controller="Proposal"
+               asp-action="MyProposals"
+               class="btn btn-primary">
+
+                View My Proposals
+
+            </a>
+
+        </div>
+
+        <div class="feature-card">
+
+            <div class="feature-icon">📂</div>
+
+            <h3>My Assignments</h3>
+
+            <p>
+                View your accepted projects and
+                manage your assignment progress.
+            </p>
+
+            <a asp-controller="Assignment"
+               asp-action="MyAssignments"
+               class="btn btn-primary">
+
+                View My Assignments
+
+            </a>
+
+        </div>
+
     </div>
 
     <div class="panel mt-4" style="margin-top:25px;">

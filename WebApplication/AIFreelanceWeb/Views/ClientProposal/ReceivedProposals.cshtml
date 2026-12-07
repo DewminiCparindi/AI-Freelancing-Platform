@@ -1,0 +1,131 @@
+﻿@model List<AIFreelanceWeb.Models.ProposalListItemViewModel>
+
+@{
+    ViewData["Title"] = "Received Proposals";
+}
+
+<section>
+    <div class="welcome-banner">
+        <p class="eyebrow">CLIENT WORKSPACE</p>
+        <h1>Received Proposals</h1>
+        <p>View proposals submitted by freelancers for your projects.</p>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="page-heading">
+        <h1>Freelancer Proposals</h1>
+        <p>Review the proposals received for your projects.</p>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="dashboard-grid">
+            @foreach (var proposal in Model)
+            {
+                <div class="feature-card">
+
+                    <div class="feature-icon">📄</div>
+
+                    <h3>@proposal.ProjectTitle</h3>
+
+                    <p>
+                        <strong>Proposal ID:</strong>
+                        @proposal.ProposalID
+                    </p>
+
+                    <p>
+                        <strong>Freelancer:</strong>
+                        @proposal.FreelancerName
+                    </p>
+
+                    <p>
+                        <strong>Proposed Amount:</strong>
+                        @(proposal.ProposedAmount.HasValue
+                            ? proposal.ProposedAmount.Value.ToString("N2")
+                            : "Not specified")
+                    </p>
+
+                    <p>
+                        <strong>Submitted Date:</strong>
+                        @(proposal.SubmittedDate?.ToString("yyyy-MM-dd")
+                            ?? "Not specified")
+                    </p>
+
+                    <p>
+                        <strong>Description:</strong>
+                        @(proposal.ProposalDescription
+                            ?? "No description available.")
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        <span>@proposal.ProposalStatus</span>
+                    </p>
+
+                    @if (proposal.ProposalStatus == "Pending")
+{
+    <div class="mt-3">
+
+        <form asp-controller="ClientProposal"
+              asp-action="Accept"
+              method="post"
+              class="d-inline">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="proposalId"
+                   value="@proposal.ProposalID" />
+
+            <button type="submit" class="btn btn-success">
+                Accept
+            </button>
+        </form>
+
+        <form asp-controller="ClientProposal"
+              asp-action="Reject"
+              method="post"
+              class="d-inline">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="proposalId"
+                   value="@proposal.ProposalID" />
+
+            <button type="submit" class="btn btn-danger">
+                Reject
+            </button>
+        </form>
+
+    </div>
+}
+
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="panel mt-4">
+            <h3>No Proposals Received</h3>
+
+            <p class="text-muted">
+                You have not received any proposals for your projects yet.
+            </p>
+        </div>
+    }
+</section>

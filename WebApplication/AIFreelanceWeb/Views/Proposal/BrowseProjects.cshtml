@@ -1,0 +1,100 @@
+@model List<AIFreelanceWeb.Models.ProjectListItemViewModel>
+
+@{
+    ViewData["Title"] = "Browse Projects";
+}
+
+<section>
+
+    <div class="welcome-banner">
+
+        <p class="eyebrow">FREELANCER WORKSPACE</p>
+
+        <h1>Browse Available Projects</h1>
+
+        <p>
+            Explore available projects and find opportunities
+            that match your professional skills.
+        </p>
+
+    </div>
+
+    <div class="page-heading">
+
+        <h1>Available Projects</h1>
+
+        <p>
+            Browse projects currently open for proposals.
+        </p>
+
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="dashboard-grid">
+
+            @foreach (var project in Model)
+            {
+                <div class="feature-card">
+
+                    <div class="feature-icon">📋</div>
+
+                    <h3>@project.Title</h3>
+
+                    <p>
+                        @(string.IsNullOrWhiteSpace(project.Description)
+                            ? "No project description available."
+                            : project.Description)
+                    </p>
+
+                    <p>
+                        <strong>Budget:</strong>
+                        @(project.Budget.HasValue
+                            ? project.Budget.Value.ToString("N2")
+                            : "Not specified")
+                    </p>
+
+                    <p>
+                        <strong>Posted Date:</strong>
+                        @(project.PostedDate?.ToString("yyyy-MM-dd") ?? "Not specified")
+                    </p>
+
+                    <p>
+                        <strong>Deadline:</strong>
+                        @(project.Deadline?.ToString("yyyy-MM-dd") ?? "Not specified")
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        @project.ProjectStatus
+                    </p>
+
+                    <a asp-controller="Proposal"
+                       asp-action="Create"
+                       asp-route-projectId="@project.ProjectID"
+                       class="btn btn-primary">
+
+                        Submit Proposal
+
+                    </a>
+
+                </div>
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="panel mt-4">
+
+            <h3>No Projects Available</h3>
+
+            <p class="text-muted">
+                There are currently no open projects.
+                Please check again later.
+            </p>
+
+        </div>
+    }
+
+</section>
