@@ -8,9 +8,8 @@
 
 <p>This is a simulated payment for academic purposes.</p>
 
-<form asp-controller="Payment" asp-action="Create" method="post">
-
-    @Html.AntiForgeryToken()
+<form asp-controller="Payment" asp-action="Create"
+      method="post" asp-antiforgery="true">
 
     <input asp-for="AssignmentID" type="hidden" />
 

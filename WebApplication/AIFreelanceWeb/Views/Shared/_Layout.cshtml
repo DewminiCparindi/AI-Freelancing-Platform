@@ -21,9 +21,7 @@
             <a class="brand"
                asp-controller="Home"
                asp-action="Index">
-
                 AI<span>Freelance.</span>
-
             </a>
 
             <nav class="nav-links">
@@ -44,6 +42,22 @@
                        asp-action="Skills">
                         My Skills
                     </a>
+
+                    @* Member 5 - Payment and Review Management *@
+
+                    @if (User.IsInRole("Client") ||
+                         User.IsInRole("Freelancer"))
+                    {
+                        <a asp-controller="Payment"
+                           asp-action="Index">
+                            Payments
+                        </a>
+
+                        <a asp-controller="Review"
+                           asp-action="Index">
+                            Reviews
+                        </a>
+                    }
 
                     <form asp-controller="Freelancer"
                           asp-action="Logout"
@@ -108,4 +122,5 @@
     @await RenderSectionAsync("Scripts", required: false)
 
 </body>
+
 </html>
