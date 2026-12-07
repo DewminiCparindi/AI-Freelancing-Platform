@@ -1,0 +1,71 @@
+﻿@model AIFreelanceWeb.Models.CreateReviewViewModel
+
+@{
+    ViewData["Title"] = "Submit Review";
+}
+
+<h1>Submit Review</h1>
+
+<p>Share your experience with the freelancer.</p>
+
+<p><strong>Project:</strong> @Model.ProjectTitle</p>
+
+<p><strong>Freelancer:</strong> @Model.FreelancerName</p>
+
+<form asp-controller="Review"
+      asp-action="Create"
+      method="post"
+      asp-antiforgery="true">
+
+    <input asp-for="AssignmentID" type="hidden" />
+
+    <div asp-validation-summary="All"
+         style="color:#ef4444;"></div>
+
+    <div style="margin-bottom:15px;">
+
+        <label asp-for="Rating">Rating</label>
+
+        <select asp-for="Rating" required>
+            <option value="">Select rating</option>
+            <option value="5">5 - Excellent</option>
+            <option value="4">4 - Very Good</option>
+            <option value="3">3 - Good</option>
+            <option value="2">2 - Fair</option>
+            <option value="1">1 - Poor</option>
+        </select>
+
+        <span asp-validation-for="Rating"
+              style="color:#ef4444;"></span>
+
+    </div>
+
+    <div style="margin-bottom:15px;">
+
+        <label asp-for="Comment">Comment</label>
+
+        <textarea asp-for="Comment"
+                  rows="5"
+                  maxlength="1000"
+                  placeholder="Write your feedback..."
+                  style="width:100%;"></textarea>
+
+        <span asp-validation-for="Comment"
+              style="color:#ef4444;"></span>
+
+    </div>
+
+    <button type="submit" class="btn">
+        Submit Review
+    </button>
+
+    <a asp-controller="Payment"
+       asp-action="Index">
+        Cancel
+    </a>
+
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

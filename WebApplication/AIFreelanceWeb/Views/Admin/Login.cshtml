@@ -1,0 +1,170 @@
+@model AIFreelanceWeb.Models.AdminLoginViewModel
+
+@{
+    ViewData["Title"] = "Admin Login";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Login - AI Freelance</title>
+
+    <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                font-family: 'Segoe UI', sans-serif;
+                background: #0d1420;
+                color: white;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .login-card {
+                width: 420px;
+                max-width: 92%;
+                background: #151e2e;
+                padding: 40px;
+                border: 1px solid #293548;
+                border-radius: 18px;
+                box-shadow: 0 20px 60px #0005;
+            }
+
+            .brand {
+                text-align: center;
+                font-size: 28px;
+                font-weight: bold;
+            }
+
+            .brand span {
+                color: #06b6d4;
+            }
+
+            h2 {
+                text-align: center;
+                margin-bottom: 8px;
+            }
+
+            .subtitle {
+                text-align: center;
+                color: #94a3b8;
+                margin-bottom: 30px;
+            }
+
+            label {
+                display: block;
+                margin-bottom: 8px;
+            }
+
+            input {
+                width: 100%;
+                padding: 13px;
+                background: #0d1420;
+                border: 1px solid #334155;
+                border-radius: 8px;
+                color: white;
+                font-size: 15px;
+            }
+
+            .form-group {
+                margin-bottom: 20px;
+            }
+
+            button {
+                width: 100%;
+                padding: 14px;
+                border: none;
+                border-radius: 8px;
+                background: #0891b2;
+                color: white;
+                font-size: 16px;
+                font-weight: bold;
+                cursor: pointer;
+            }
+
+            button:hover {
+                background: #0e7490;
+            }
+
+            .validation {
+                color: #f87171;
+                font-size: 14px;
+            }
+
+            .back-link {
+                display: block;
+                text-align: center;
+                margin-top: 25px;
+                color: #94a3b8;
+                text-decoration: none;
+            }
+    </style>
+</head>
+
+<body>
+    <div class="login-card">
+
+        <div class="brand">
+            AI<span>Freelance.</span>
+        </div>
+
+        <h2>Admin Portal</h2>
+
+        <p class="subtitle">
+            Administration, Reporting & Analytics
+        </p>
+
+        <form asp-controller="Admin"
+              asp-action="Login"
+              method="post">
+
+            <div asp-validation-summary="All"
+                 class="validation"></div>
+
+            <div class="form-group">
+                <label asp-for="Email">Email Address</label>
+
+                <input asp-for="Email"
+                       type="email"
+                       placeholder="Enter admin email"
+                       autocomplete="username"
+                       required />
+
+                <span asp-validation-for="Email"
+                      class="validation"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Password">Password</label>
+
+                <input asp-for="Password"
+                       type="password"
+                       placeholder="Enter your password"
+                       autocomplete="current-password"
+                       required />
+
+                <span asp-validation-for="Password"
+                      class="validation"></span>
+            </div>
+
+            <button type="submit">
+                Sign In to Admin Portal
+            </button>
+
+        </form>
+
+        <a href="/" class="back-link">
+            Back to Home
+        </a>
+
+    </div>
+</body>
+</html>

@@ -242,8 +242,11 @@ namespace AIFreelanceWeb.Controllers
 
         // DISPLAY CLIENT LOGIN PAGE
         [HttpGet]
-        public IActionResult Login()
+        public IActionResult Login(string? returnUrl = null)
         {
+            ViewData["ReturnUrl"] =
+                Url.IsLocalUrl(returnUrl) ? returnUrl : null;
+
             return View(new ClientLoginViewModel());
         }
 
@@ -251,8 +254,13 @@ namespace AIFreelanceWeb.Controllers
         // PROCESS CLIENT LOGIN
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(ClientLoginViewModel model)
+        public async Task<IActionResult> Login(
+            ClientLoginViewModel model,
+            string? returnUrl = null)
         {
+            ViewData["ReturnUrl"] =
+                Url.IsLocalUrl(returnUrl) ? returnUrl : null;
+
             if (!ModelState.IsValid)
             {
                 return View(model);
@@ -417,6 +425,11 @@ namespace AIFreelanceWeb.Controllers
                     {
                         IsPersistent = model.RememberMe
                     });
+
+                if (Url.IsLocalUrl(returnUrl))
+                {
+                    return LocalRedirect(returnUrl!);
+                }
 
                 return RedirectToAction(nameof(Dashboard));
             }

@@ -1,0 +1,94 @@
+﻿@model AIFreelanceWeb.Models.ProjectFormViewModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Create Project";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<section class="page-narrow" style="margin-inline: auto;">
+    <div class="page-heading">
+        <p class="eyebrow">Project management</p>
+        <h1>Create a project</h1>
+        <p>Describe the work you need and set your budget and deadline.</p>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success" role="status">
+            @successMessage
+        </div>
+    }
+
+    <div class="panel">
+        <form asp-controller="Project"
+              asp-action="Create"
+              method="post"
+              asp-antiforgery="true">
+
+            <div asp-validation-summary="All" role="alert"></div>
+
+            <div class="form-group">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title"
+                       class="form-control"
+                       maxlength="255"
+                       placeholder="Example: Customer support AI chatbot"
+                       required />
+                <span asp-validation-for="Title"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="6"
+                          maxlength="1000"
+                          aria-describedby="description-help"
+                          placeholder="Explain your project and expected results."></textarea>
+                <small id="description-help" class="text-muted">
+                    Optional. Maximum 1000 characters.
+                </small>
+                <span asp-validation-for="Description"></span>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label asp-for="Budget" class="form-label"></label>
+                    <input asp-for="Budget"
+                           class="form-control"
+                           type="number"
+                           min="0"
+                           max="9999999999.99"
+                           step="0.01"
+                           required />
+                    <span asp-validation-for="Budget"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Deadline" class="form-label"></label>
+                    <input asp-for="Deadline"
+                           class="form-control"
+                           type="date"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           required />
+                    <span asp-validation-for="Deadline"></span>
+                </div>
+            </div>
+
+            <p class="text-muted">
+                New projects will have the status Open.
+            </p>
+
+            <button type="submit" class="btn btn-primary">
+                Create project
+            </button>
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="btn btn-secondary">
+                Back to home
+            </a>
+        </form>
+    </div>
+</section>

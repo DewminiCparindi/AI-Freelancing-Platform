@@ -1,0 +1,129 @@
+﻿@model AIFreelanceWeb.Models.ProjectDetailsViewModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Project Details";
+    Layout = "/Views/Shared/_Layout.cshtml";
+
+    bool isOpen = string.Equals(
+        Model.ProjectStatus,
+        "Open",
+        System.StringComparison.OrdinalIgnoreCase);
+}
+
+<section class="page-narrow" style="margin-inline: auto;">
+    <div class="page-heading">
+        <p class="eyebrow">Project details</p>
+        <h1 style="overflow-wrap: anywhere;">@Model.Title</h1>
+        <p>Project #@Model.ProjectID</p>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success" role="status">
+            @successMessage
+        </div>
+    }
+
+    <div class="panel">
+        <h2>Description</h2>
+
+        @if (string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="text-muted">No description provided.</p>
+        }
+        else
+        {
+            <p style="white-space: pre-wrap; overflow-wrap: anywhere;">@Model.Description</p>
+        }
+
+        <dl>
+            <dt>Budget</dt>
+            <dd>@(Model.Budget?.ToString("N2") ?? "Not specified")</dd>
+
+            <dt>Posted date</dt>
+            <dd>@(Model.PostedDate?.ToString("dd MMM yyyy") ?? "Not specified")</dd>
+
+            <dt>Deadline</dt>
+            <dd>@(Model.Deadline?.ToString("dd MMM yyyy") ?? "Not specified")</dd>
+
+            <dt>Status</dt>
+            <dd>
+                @(string.IsNullOrWhiteSpace(Model.ProjectStatus)
+                    ? "Not specified"
+                    : Model.ProjectStatus)
+            </dd>
+        </dl>
+
+        <h2>Requirements</h2>
+
+        @if (Model.Requirements.Count == 0)
+        {
+            <p class="text-muted">
+                No requirements have been added yet.
+            </p>
+        }
+        else
+        {
+            <ul>
+                @foreach (var requirement in Model.Requirements)
+                {
+                    <li>
+                        <strong>@requirement.SkillName</strong>
+
+                        @if (!string.IsNullOrWhiteSpace(requirement.Description))
+                        {
+                            <p style="white-space: pre-wrap; overflow-wrap: anywhere;">@requirement.Description</p>
+                        }
+
+                        @if (isOpen)
+                        {
+                        <a asp-controller="Project"
+                        asp-action="EditRequirement"
+                        asp-route-id="@requirement.RequirementID"
+                        class="btn btn-secondary">
+                        Edit requirement
+                        </a>
+                        <a asp-controller="Project"
+                        asp-action="DeleteRequirement"
+                        asp-route-id="@requirement.RequirementID"
+                        class="btn btn-secondary">
+                        Delete requirement
+                        </a>
+                        }  
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (isOpen)
+        {
+            <a asp-controller="Project"
+               asp-action="Edit"
+               asp-route-id="@Model.ProjectID"
+               class="btn btn-primary">
+                Edit project
+            </a>
+
+            <a asp-controller="Project"
+               asp-action="AddRequirement"
+               asp-route-id="@Model.ProjectID"
+               class="btn btn-primary">
+                Add requirement
+            </a>
+        }
+
+        <a asp-controller="Project"
+           asp-action="Delete"
+           asp-route-id="@Model.ProjectID"
+           class="btn btn-secondary">
+            Review deletion
+        </a>
+
+        <a asp-controller="Project"
+           asp-action="MyProjects"
+           class="btn btn-secondary">
+            Back to my projects
+        </a>
+    </div>
+</section>
