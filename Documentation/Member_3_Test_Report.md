@@ -100,8 +100,7 @@ define or approve the complete project-status workflow.
   was verified in the database.
 - Project 9 was used for status-restriction testing.
 - Requirement 3 remained present with a NULL description.
-- Restoration of project 9 to Open should be confirmed before
-  recording cleanup as complete.
+- Project 9 was restored to Open and verified in the database after testing. Evidence: 37_Test_Project_Status_Restored.png.
 
 ## Conclusion
 
