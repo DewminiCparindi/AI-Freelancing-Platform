@@ -1,0 +1,69 @@
+﻿@model AIFreelanceWeb.Models.ProjectRequirementEditViewModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Edit Requirement";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<section class="page-narrow" style="margin-inline: auto;">
+    <div class="page-heading">
+        <p class="eyebrow">Project requirements</p>
+        <h1>Edit requirement</h1>
+        <p style="overflow-wrap: anywhere;">@Model.ProjectTitle</p>
+    </div>
+
+    <div class="panel">
+        <form asp-controller="Project"
+              asp-action="EditRequirement"
+              asp-route-id="@Model.RequirementID"
+              method="post"
+              asp-antiforgery="true">
+
+            <input asp-for="RequirementID" type="hidden" />
+            <input asp-for="ProjectID" type="hidden" />
+
+            <div asp-validation-summary="All" role="alert"></div>
+
+            <div class="form-group">
+                <label asp-for="SkillID" class="form-label"></label>
+
+                <select asp-for="SkillID"
+                        asp-items="Model.Skills"
+                        class="form-select"
+                        required>
+                    <option value="">Select a skill</option>
+                </select>
+
+                <span asp-validation-for="SkillID"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Description" class="form-label"></label>
+
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="4"
+                          maxlength="255"
+                          aria-describedby="requirement-help"></textarea>
+
+                <small id="requirement-help" class="text-muted">
+                    Optional. Maximum 255 characters.
+                </small>
+
+                <span asp-validation-for="Description"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save changes
+            </button>
+
+            <a asp-controller="Project"
+               asp-action="Details"
+               asp-route-id="@Model.ProjectID"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+        </form>
+    </div>
+</section>

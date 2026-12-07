@@ -1,0 +1,165 @@
+﻿@model System.Collections.Generic.List<AIFreelanceWeb.Models.ProjectListItemViewModel>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "My Projects";
+    Layout = "/Views/Shared/_Layout.cshtml";
+
+    var search = ViewData["Search"] as string ?? "";
+    var status = ViewData["Status"] as string ?? "";
+
+    var statusOptions =
+        ViewData["StatusOptions"] as
+        System.Collections.Generic.List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>
+        ?? new System.Collections.Generic.List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>();
+
+    bool hasFilters =
+        !string.IsNullOrWhiteSpace(search) ||
+        !string.IsNullOrWhiteSpace(status);
+}
+
+<section>
+    <div class="page-heading">
+        <p class="eyebrow">Project management</p>
+        <h1>My Projects</h1>
+        <p>View and search the projects you have created.</p>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMessage)
+    {
+        <div class="alert alert-success" role="status">
+            @successMessage
+        </div>
+    }
+
+    <p>
+        <a asp-controller="Project"
+           asp-action="Create"
+           class="btn btn-primary">
+            Create a project
+        </a>
+    </p>
+
+    <form asp-controller="Project"
+          asp-action="MyProjects"
+          method="get"
+          class="panel"
+          style="margin-bottom: 24px;">
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="project-search">Search projects</label>
+                <input id="project-search"
+                       name="search"
+                       type="search"
+                       value="@search"
+                       maxlength="255"
+                       placeholder="Search title or description" />
+            </div>
+
+            <div class="form-group">
+                <label for="project-status">Status</label>
+                <select id="project-status"
+                        name="status"
+                        asp-items="statusOptions">
+                    <option value="">All statuses</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Search
+        </button>
+
+        <a asp-controller="Project"
+           asp-action="MyProjects"
+           class="btn btn-secondary">
+            Clear filters
+        </a>
+    </form>
+
+    @if (ViewData["LoadError"] is string loadError)
+    {
+        <div class="panel" role="alert">
+            <p>@loadError</p>
+
+            <a asp-controller="Project"
+               asp-action="MyProjects"
+               asp-route-search="@search"
+               asp-route-status="@status"
+               class="btn btn-secondary">
+                Try again
+            </a>
+        </div>
+    }
+    else if (Model.Count == 0)
+    {
+        <div class="panel">
+            @if (hasFilters)
+            {
+                <h2>No matching projects</h2>
+                <p class="text-muted">
+                    Try another search or clear the filters.
+                </p>
+            }
+            else
+            {
+                <h2>No projects yet</h2>
+                <p class="text-muted">
+                    Select Create a project to post your first project.
+                </p>
+            }
+        </div>
+    }
+    else
+    {
+        <p role="status">
+            @Model.Count project(s) found.
+        </p>
+
+        <div class="dashboard-grid">
+            @foreach (var project in Model)
+            {
+                <article class="feature-card">
+                    <h2 style="overflow-wrap: anywhere;">
+                        @project.Title
+                    </h2>
+
+                    <dl>
+                        <dt>Project ID</dt>
+                        <dd>@project.ProjectID</dd>
+
+                        <dt>Budget</dt>
+                        <dd>
+                            @(project.Budget?.ToString("N2") ?? "Not specified")
+                        </dd>
+
+                        <dt>Posted date</dt>
+                        <dd>
+                            @(project.PostedDate?.ToString("dd MMM yyyy") ?? "Not specified")
+                        </dd>
+
+                        <dt>Deadline</dt>
+                        <dd>
+                            @(project.Deadline?.ToString("dd MMM yyyy") ?? "Not specified")
+                        </dd>
+
+                        <dt>Status</dt>
+                        <dd>
+                            @(string.IsNullOrWhiteSpace(project.ProjectStatus)
+                                ? "Not specified"
+                                : project.ProjectStatus)
+                        </dd>
+                    </dl>
+
+                    <a asp-controller="Project"
+                       asp-action="Details"
+                       asp-route-id="@project.ProjectID"
+                       class="btn btn-primary">
+                        View details
+                    </a>
+                </article>
+            }
+        </div>
+    }
+</section>
