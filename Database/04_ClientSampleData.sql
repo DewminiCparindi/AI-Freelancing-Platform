@@ -8,9 +8,9 @@ BEGIN TRY
 
     BEGIN TRANSACTION;
 
-    
-    
-    
+
+
+
 
     DECLARE @ClientRoleID INT;
 
@@ -24,9 +24,9 @@ BEGIN TRY
     END;
 
 
-    
-    
-    
+
+
+
 
     DECLARE @ClientSeed TABLE
     (
@@ -119,7 +119,7 @@ BEGIN TRY
         '0771234570',
         'AQAAAAIAAYagAAAAEJkm6uKIZHggukgalsKZQ/iPVcxgn2XKC1SgPnD44hbCbTFcpwH6c1hO58I5AKccEw=='
     );
-   
+
 
     IF EXISTS
     (
@@ -162,9 +162,9 @@ BEGIN TRY
     );
 
 
-    
-    
-    
+
+
+
 
     INSERT INTO dbo.Clients
     (
@@ -192,9 +192,9 @@ BEGIN TRY
     );
 
 
-    
-    
-    
+
+
+
 
     INSERT INTO dbo.AI_Services
     (
@@ -394,9 +394,9 @@ WHERE NOT EXISTS
 PRINT 'Freelancer Services sample data inserted successfully.';
 
 
-    
-    
-    
+
+
+
 
     COMMIT TRANSACTION;
 
