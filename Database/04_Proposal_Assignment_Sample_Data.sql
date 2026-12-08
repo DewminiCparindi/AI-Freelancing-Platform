@@ -71,8 +71,21 @@ BEGIN TRY
             P.Title,
             P.Budget,
             ROW_NUMBER() OVER (ORDER BY P.ProjectID) AS RowNumber
-        FROM dbo.Projects AS P
-        WHERE NOT EXISTS
+       FROM dbo.Projects AS P
+WHERE P.Title IN
+(
+    'BrightPath AI Customer Support Chatbot',
+    'Digital Solutions AI Ticket Classification',
+    'Vertex AI Equipment Anomaly Detection',
+    'Northstar Healthcare Appointment Demand Forecast',
+    'Ceylon Learning AI Practice Question Generator',
+    'GreenLeaf Retail AI Sales Forecasting',
+    'Apex Finance AI Transaction Anomaly Review',
+    'OceanView Logistics Delivery Model Deployment',
+    'Nova Media AI Campaign Content Assistant',
+    'Summit Manufacturing Visual Defect Detection'
+)
+AND NOT EXISTS
         (
             SELECT 1
             FROM dbo.Proposals AS ExistingAccepted
@@ -164,7 +177,7 @@ WHERE U.Email IN
             AS DECIMAL(12,2)
         ),
         SP.ProposalDescription,
-        DATEADD(DAY, -30, CAST(GETDATE() AS DATE)),
+        DATEADD(DAY, -50, CAST(GETDATE() AS DATE)),
 'Accepted'
     FROM #SamplePairs AS SP
     WHERE NOT EXISTS
@@ -193,8 +206,8 @@ WHERE U.Email IN
     SELECT
         PR.ProposalID,
         PR.ProposedAmount,
-        DATEADD(DAY, -30, CAST(GETDATE() AS DATE)),
-        DATEADD(DAY, -1, CAST(GETDATE() AS DATE)),
+        DATEADD(DAY, -50, CAST(GETDATE() AS DATE)),
+        DATEADD(DAY, -31, CAST(GETDATE() AS DATE)),
         'Completed',
         'Pending'
     FROM dbo.Proposals AS PR
@@ -235,7 +248,20 @@ BEGIN
     THROW 51003,
         'Incomplete Member 4 sample dataset.',
         1;
-END;    
+END;
+-- Synchronize completed sample project statuses
+
+UPDATE P
+SET P.ProjectStatus = 'Completed'
+FROM dbo.Projects P
+INNER JOIN dbo.Proposals PR
+    ON P.ProjectID = PR.ProjectID
+INNER JOIN dbo.Assignments A
+    ON PR.ProposalID = A.ProposalID
+WHERE PR.ProposalDescription LIKE
+    'M4 review sample proposal:%'
+AND PR.ProposalStatus = 'Accepted'
+AND A.AssignmentStatus = 'Completed';
 COMMIT TRANSACTION;
 
     PRINT 'Member 4 proposal and completed assignment sample data inserted successfully.';
