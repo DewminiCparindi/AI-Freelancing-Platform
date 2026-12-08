@@ -88,21 +88,29 @@ GO
 DECLARE @ProposalID INT;
 
 SELECT TOP 1 @ProposalID = ProposalID
-FROM dbo.Proposals
-WHERE ProposalStatus = 'Accepted';
+FROM dbo.Assignments
+ORDER BY AssignmentID;
 
 IF @ProposalID IS NOT NULL
 BEGIN
     BEGIN TRY
+        BEGIN TRANSACTION;
+
         INSERT INTO dbo.Assignments
         (ProposalID, AgreedAmount, StartDate, EndDate)
         VALUES
-        (@ProposalID, 50000, GETDATE(), DATEADD(DAY, 30, GETDATE()));
+        (@ProposalID, 50000, GETDATE(),
+         DATEADD(DAY, 30, GETDATE()));
+
+        ROLLBACK TRANSACTION;
 
         PRINT 'TEST FAILED: Duplicate assignment was allowed.';
     END TRY
     BEGIN CATCH
-        IF ERROR_NUMBER() = 2601 OR ERROR_NUMBER() = 2627
+        IF XACT_STATE() <> 0
+            ROLLBACK TRANSACTION;
+
+        IF ERROR_NUMBER() IN (2601, 2627)
             PRINT 'TEST PASSED: Duplicate assignment was prevented.';
         ELSE
             PRINT 'TEST FAILED: ' + ERROR_MESSAGE();
@@ -110,67 +118,178 @@ BEGIN
 END
 ELSE
 BEGIN
-    PRINT 'TEST FAILED: No accepted proposal found.';
+    PRINT 'TEST NOT RUN: No existing assignment found.';
 END;
 GO
 
 -- Test invalid proposal amount
 
+DECLARE @ProjectID INT;
+DECLARE @FreelancerID INT;
+
+SELECT TOP 1 @ProjectID = ProjectID
+FROM dbo.Projects
+ORDER BY ProjectID;
+
+SELECT TOP 1 @FreelancerID = FreelancerID
+FROM dbo.Freelancers
+ORDER BY FreelancerID;
+
+IF @ProjectID IS NULL OR @FreelancerID IS NULL
+BEGIN
+    PRINT 'TEST NOT RUN: Required records missing.';
+    RETURN;
+END;
+
 BEGIN TRY
+    BEGIN TRANSACTION;
+
     INSERT INTO dbo.Proposals
     (ProjectID, FreelancerID, ProposedAmount,
      ProposalDescription, SubmittedDate, ProposalStatus)
     VALUES
-    (999999, 1, -5000,
+    (@ProjectID, @FreelancerID, -5000,
      'Invalid test proposal', GETDATE(), 'Pending');
 
-    PRINT 'TEST FAILED: Invalid proposal was allowed.';
+    ROLLBACK TRANSACTION;
+
+    PRINT 'TEST FAILED: Negative proposal amount allowed.';
 END TRY
 BEGIN CATCH
-    PRINT 'TEST PASSED: Invalid proposal was prevented.';
+    IF XACT_STATE() <> 0
+        ROLLBACK TRANSACTION;
+
+    IF ERROR_NUMBER() = 547
+       AND ERROR_MESSAGE() LIKE '%CK_Proposals_ProposedAmount%'
+        PRINT 'TEST PASSED: Negative proposal amount prevented.';
+    ELSE
+        PRINT 'TEST FAILED: ' + ERROR_MESSAGE();
 END CATCH;
 GO
 
 -- Test invalid assignment amount
 
+DECLARE @ClientID INT;
+DECLARE @FreelancerID INT;
+DECLARE @ProjectID INT;
 DECLARE @ProposalID INT;
 
-SELECT TOP 1 @ProposalID = ProposalID
-FROM dbo.Proposals
-WHERE ProposalStatus = 'Accepted';
+SELECT TOP 1 @ClientID = ClientID
+FROM dbo.Clients ORDER BY ClientID;
+
+SELECT TOP 1 @FreelancerID = FreelancerID
+FROM dbo.Freelancers ORDER BY FreelancerID;
+
+IF @ClientID IS NULL OR @FreelancerID IS NULL
+BEGIN
+    PRINT 'TEST NOT RUN: Required records missing.';
+    RETURN;
+END;
 
 BEGIN TRY
+    BEGIN TRANSACTION;
+
+    INSERT INTO dbo.Projects
+    (ClientID, Title, Description, Budget,
+     PostedDate, Deadline, ProjectStatus)
+    VALUES
+    (@ClientID, 'Temporary Amount Test',
+     'Temporary test project', 50000,
+     GETDATE(), DATEADD(DAY, 30, GETDATE()), 'Open');
+
+    SET @ProjectID = SCOPE_IDENTITY();
+
+    INSERT INTO dbo.Proposals
+    (ProjectID, FreelancerID, ProposedAmount,
+     ProposalDescription, ProposalStatus)
+    VALUES
+    (@ProjectID, @FreelancerID, 50000,
+     'Temporary test proposal', 'Accepted');
+
+    SET @ProposalID = SCOPE_IDENTITY();
+
     INSERT INTO dbo.Assignments
     (ProposalID, AgreedAmount, StartDate, EndDate)
     VALUES
-    (@ProposalID, -1000, GETDATE(), DATEADD(DAY, 30, GETDATE()));
+    (@ProposalID, -1000, GETDATE(),
+     DATEADD(DAY, 30, GETDATE()));
 
-    PRINT 'TEST FAILED: Negative assignment amount was allowed.';
+    ROLLBACK TRANSACTION;
+
+    PRINT 'TEST FAILED: Negative assignment amount allowed.';
 END TRY
 BEGIN CATCH
-    PRINT 'TEST PASSED: Negative assignment amount was prevented.';
+    IF XACT_STATE() <> 0
+        ROLLBACK TRANSACTION;
+
+    IF ERROR_NUMBER() = 547
+       AND ERROR_MESSAGE() LIKE '%CK_Assignments_AgreedAmount%'
+        PRINT 'TEST PASSED: Negative assignment amount prevented.';
+    ELSE
+        PRINT 'TEST FAILED: ' + ERROR_MESSAGE();
 END CATCH;
 GO
 
+
 -- Test invalid assignment dates
 
+DECLARE @ClientID INT;
+DECLARE @FreelancerID INT;
+DECLARE @ProjectID INT;
 DECLARE @ProposalID INT;
 
-SELECT TOP 1 @ProposalID = ProposalID
-FROM dbo.Proposals
-WHERE ProposalStatus = 'Accepted';
+SELECT TOP 1 @ClientID = ClientID
+FROM dbo.Clients ORDER BY ClientID;
+
+SELECT TOP 1 @FreelancerID = FreelancerID
+FROM dbo.Freelancers ORDER BY FreelancerID;
+
+IF @ClientID IS NULL OR @FreelancerID IS NULL
+BEGIN
+    PRINT 'TEST NOT RUN: Required records missing.';
+    RETURN;
+END;
 
 BEGIN TRY
+    BEGIN TRANSACTION;
+
+    INSERT INTO dbo.Projects
+    (ClientID, Title, Description, Budget,
+     PostedDate, Deadline, ProjectStatus)
+    VALUES
+    (@ClientID, 'Temporary Date Test',
+     'Temporary test project', 50000,
+     GETDATE(), DATEADD(DAY, 30, GETDATE()), 'Open');
+
+    SET @ProjectID = SCOPE_IDENTITY();
+
+    INSERT INTO dbo.Proposals
+    (ProjectID, FreelancerID, ProposedAmount,
+     ProposalDescription, ProposalStatus)
+    VALUES
+    (@ProjectID, @FreelancerID, 50000,
+     'Temporary test proposal', 'Accepted');
+
+    SET @ProposalID = SCOPE_IDENTITY();
+
     INSERT INTO dbo.Assignments
     (ProposalID, AgreedAmount, StartDate, EndDate)
     VALUES
     (@ProposalID, 50000,
-     DATEADD(DAY, 10, GETDATE()),
-     GETDATE());
+     DATEADD(DAY, 10, GETDATE()), GETDATE());
 
-    PRINT 'TEST FAILED: Invalid assignment dates were allowed.';
+    ROLLBACK TRANSACTION;
+
+    PRINT 'TEST FAILED: Invalid assignment dates allowed.';
 END TRY
 BEGIN CATCH
-    PRINT 'TEST PASSED: Invalid assignment dates were prevented.';
+    IF XACT_STATE() <> 0
+        ROLLBACK TRANSACTION;
+
+    IF ERROR_NUMBER() = 547
+       AND ERROR_MESSAGE() LIKE '%CK_Assignments_Dates%'
+        PRINT 'TEST PASSED: Invalid assignment dates prevented.';
+    ELSE
+        PRINT 'TEST FAILED: ' + ERROR_MESSAGE();
 END CATCH;
 GO
