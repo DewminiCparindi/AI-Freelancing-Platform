@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace AIFreelanceWeb.Models
 {
@@ -6,7 +6,11 @@ namespace AIFreelanceWeb.Models
     {
         public int ProjectID { get; set; }
 
+        public string ProjectTitle { get; set; } = string.Empty;
+
         public string Title { get; set; } = string.Empty;
+
+        public string? Description { get; set; }
 
         public decimal? Budget { get; set; }
 

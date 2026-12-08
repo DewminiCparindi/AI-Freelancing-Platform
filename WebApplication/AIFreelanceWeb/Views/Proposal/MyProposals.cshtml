@@ -1,0 +1,77 @@
+@model List<AIFreelanceWeb.Models.ProposalListItemViewModel>
+
+@{
+    ViewData["Title"] = "My Proposals";
+}
+
+<section>
+    <div class="welcome-banner">
+        <p class="eyebrow">FREELANCER WORKSPACE</p>
+        <h1>My Proposals</h1>
+        <p>View the proposals you have submitted and check their current status.</p>
+    </div>
+
+    <div class="page-heading">
+        <h1>Submitted Proposals</h1>
+        <p>Track your proposal submissions.</p>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="dashboard-grid">
+            @foreach (var proposal in Model)
+            {
+                <div class="feature-card">
+                    <div class="feature-icon">📄</div>
+
+                    <h3>@proposal.ProjectTitle</h3>
+
+                    <p>
+                        <strong>Proposal ID:</strong>
+                        @proposal.ProposalID
+                    </p>
+
+                    <p>
+                        <strong>Proposed Amount:</strong>
+                        @(proposal.ProposedAmount.HasValue
+                            ? proposal.ProposedAmount.Value.ToString("N2")
+                            : "Not specified")
+                    </p>
+
+                    <p>
+                        <strong>Submitted Date:</strong>
+                        @(proposal.SubmittedDate?.ToString("yyyy-MM-dd")
+                            ?? "Not specified")
+                    </p>
+
+                    <p>
+                        <strong>Description:</strong>
+                        @(proposal.ProposalDescription
+                            ?? "No description available.")
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        <span>@proposal.ProposalStatus</span>
+                    </p>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="panel mt-4">
+            <h3>No Proposals Submitted</h3>
+            <p class="text-muted">
+                You have not submitted any proposals yet.
+                Browse available projects and submit your first proposal.
+            </p>
+
+            <a asp-controller="Proposal"
+               asp-action="BrowseProjects"
+               class="btn btn-primary">
+                Browse Projects
+            </a>
+        </div>
+    }
+</section>
