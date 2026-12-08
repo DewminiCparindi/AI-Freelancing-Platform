@@ -1,114 +1,106 @@
-﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-		<title>@ViewData["Title"] - AI Freelance</title>
+    <title>@ViewData["Title"] - AI Freelance</title>
 
-		<link rel="stylesheet"
-			  href="~/css/site.css"
-			  asp-append-version="true" />
-	</head>
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+</head>
 
-	<body>
-		<header class="site-header">
-			<div class="nav-container">
-				<a class="brand"
-				   asp-controller="Home"
-				   asp-action="Index">
-					AI<span>Freelance.</span>
-				</a>
+<body>
+    <header class="site-header">
+        <div class="nav-container">
 
-				<nav class="nav-links" aria-label="Main navigation">
-					@if (User.Identity?.IsAuthenticated == true)
-					{
-					@if (User.IsInRole("Client"))
-					{
-					<a asp-controller="Client"
-					   asp-action="Dashboard">
-						Dashboard
-					</a>
+            <a class="brand"
+               asp-controller="Home"
+               asp-action="Index">
+                AI<span>Freelance.</span>
+            </a>
 
-					<a asp-controller="Client"
-					   asp-action="Profile">
-						My Profile
-					</a>
+            <nav class="nav-links" aria-label="Main navigation">
 
-					<a asp-controller="Project"
-					   asp-action="MyProjects">
-						My Projects
-					</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    @if (User.IsInRole("Client"))
+                    {
+                        <a asp-controller="Client"
+                           asp-action="Dashboard">Dashboard</a>
 
-					<a asp-controller="Client"
-					   asp-action="Services">
-						AI Services
-					</a>
-					}
-					else if (User.IsInRole("Freelancer"))
-					{
-					<a asp-controller="Freelancer"
-					   asp-action="Dashboard">
-						Dashboard
-					</a>
+                        <a asp-controller="Client"
+                           asp-action="Profile">My Profile</a>
 
-					<a asp-controller="FreelancerAccount"
-					   asp-action="Profile">
-						My Profile
-					</a>
+                        <a asp-controller="Project"
+                           asp-action="MyProjects">My Projects</a>
 
-					<a asp-controller="FreelancerAccount"
-					   asp-action="Skills">
-						My Skills
-					</a>
-					}
+                        <a asp-controller="Client"
+                           asp-action="Services">AI Services</a>
+                    }
+                    else if (User.IsInRole("Freelancer"))
+                    {
+                        <a asp-controller="Freelancer"
+                           asp-action="Dashboard">Dashboard</a>
 
-					<form asp-controller="Freelancer"
+                        <a asp-controller="FreelancerAccount"
+                           asp-action="Profile">My Profile</a>
+
+                        <a asp-controller="FreelancerAccount"
+                           asp-action="Skills">My Skills</a>
+                    }
+
+                    @if (User.IsInRole("Client") ||
+                         User.IsInRole("Freelancer"))
+                    {
+                        <a asp-controller="Payment"
+                           asp-action="Index">Payments</a>
+
+                        <a asp-controller="Review"
+                           asp-action="Index">Reviews</a>
+                    }
+
+                    <form asp-controller="Freelancer"
                           asp-action="Logout"
                           method="post"
                           asp-antiforgery="true"
                           class="nav-logout">
-						<button type="submit">Logout</button>
-					</form>
-					}
-					else
-					{
-					<a asp-controller="Freelancer"
-                       asp-action="Login">
-						Freelancer Login
-					</a>
+                        <button type="submit">Logout</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-controller="Freelancer"
+                       asp-action="Login">Freelancer Login</a>
 
-					<a asp-controller="Freelancer"
-                       asp-action="Register">
-						Freelancer Register
-					</a>
+                    <a asp-controller="Freelancer"
+                       asp-action="Register">Freelancer Register</a>
 
-					<a asp-controller="Client"
-                       asp-action="Login">
-						Client Login
-					</a>
+                    <a asp-controller="Client"
+                       asp-action="Login">Client Login</a>
 
-					<a asp-controller="Client"
-                       asp-action="Register">
-						Client Register
-					</a>
-					}
-				</nav>
-			</div>
-		</header>
+                    <a asp-controller="Client"
+                       asp-action="Register">Client Register</a>
+                }
 
-		<main class="page-shell">
-			@RenderBody()
-		</main>
+            </nav>
+        </div>
+    </header>
 
-		<footer class="site-footer">
-			© @DateTime.Now.Year
-			<span>AI Freelance</span>.
-			AI Projects &amp; Services Platform.
-		</footer>
+    <main class="page-shell">
+        @RenderBody()
+    </main>
 
-		@await RenderSectionAsync("Scripts", required: false)
-	</body>
+    <footer class="site-footer">
+        © @DateTime.Now.Year
+        <span>AI Freelance</span>.
+        AI Projects &amp; Services Platform.
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
 </html>
