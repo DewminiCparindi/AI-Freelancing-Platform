@@ -6,7 +6,7 @@
 
 <style>
     .client-login-wrapper {
-        min-height: 80vh;
+        min-height: 75vh;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -15,80 +15,144 @@
 
     .client-login-card {
         width: 100%;
-        max-width: 450px;
-        background: #182237;
-        border: 1px solid #293750;
-        border-radius: 16px;
-        padding: 35px;
-        box-shadow: 0 15px 40px rgba(0,0,0,.25);
+        max-width: 430px;
+        box-sizing: border-box;
+        background: #151d2b;
+        border: 1px solid #293344;
+        border-radius: 18px;
+        padding: 40px;
+        box-shadow: 0 20px 45px rgba(0,0,0,.25);
     }
 
-    .client-login-card h1 {
-        color: white;
+    .client-brand {
         text-align: center;
-        font-weight: 700;
-        margin-bottom: 10px;
-    }
-
-    .client-login-card p {
-        color: #94a3b8;
-        text-align: center;
+        font-size: 28px;
+        font-weight: 800;
+        color: #ffffff;
         margin-bottom: 30px;
     }
 
-    .client-login-card label {
-        color: #e2e8f0;
-        font-weight: 600;
-        margin-bottom: 8px;
+        .client-brand span {
+            color: #06b6d4;
+        }
+
+    .client-login-card h1 {
+        color: #ffffff;
+        text-align: center;
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 15px;
     }
 
-    .client-login-card input[type="email"],
-    .client-login-card input[type="password"] {
+    .client-login-subtitle {
+        color: #94a3b8;
+        text-align: center;
+        font-size: 14px;
+        margin-bottom: 35px;
+    }
+
+    .client-login-group {
+        margin-bottom: 22px;
+    }
+
+        .client-login-group label {
+            display: block;
+            color: #e2e8f0;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .client-login-group input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px;
+            background: #0f172a;
+            color: #ffffff;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+            .client-login-group input:focus {
+                border-color: #06b6d4;
+                box-shadow: 0 0 0 3px rgba(6,182,212,.12);
+            }
+
+    .client-remember-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #cbd5e1;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+        .client-remember-row input {
+            width: 16px;
+            height: 16px;
+            accent-color: #0891b2;
+        }
+
+    .client-login-button {
         width: 100%;
-        padding: 12px;
-        background: #0f172a;
-        color: white;
-        border: 1px solid #334155;
-        border-radius: 8px;
-    }
-
-    .login-group {
-        margin-bottom: 20px;
-    }
-
-    .login-button {
-        width: 100%;
-        padding: 13px;
-        background: #3b82f6;
-        color: white;
+        padding: 15px;
+        background: #0891b2;
+        color: #ffffff;
         border: none;
         border-radius: 8px;
+        font-size: 14px;
         font-weight: 700;
+        cursor: pointer;
+        transition: background .2s;
     }
 
-    .login-button:hover {
-        background: #2563eb;
-    }
+        .client-login-button:hover {
+            background: #0e7490;
+        }
 
-    .login-error {
+    .client-login-error {
         color: #f87171;
         font-size: 13px;
     }
 
-    .login-footer {
+        .client-login-error ul {
+            padding-left: 18px;
+            margin-bottom: 20px;
+        }
+
+    .client-login-footer {
+        text-align: center;
+        border-top: 1px solid #334155;
+        padding-top: 25px;
+        margin-top: 25px;
+        color: #94a3b8;
+        font-size: 14px;
+    }
+
+        .client-login-footer a {
+            color: #06b6d4;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+    .client-back-home {
+        display: block;
         text-align: center;
         margin-top: 25px;
         color: #94a3b8;
-    }
-
-    .login-footer a {
-        color: #06b6d4;
+        font-size: 14px;
         text-decoration: none;
     }
 
-    .remember-row {
-        color: #cbd5e1;
-        margin-bottom: 20px;
+        .client-back-home:hover {
+            color: #06b6d4;
+        }
+
+    @@media (max-width: 480px) {
+        .client-login-card {
+            padding: 25px;
+        }
     }
 </style>
 
@@ -96,39 +160,50 @@
 
     <div class="client-login-card">
 
-        <h1>Welcome Back!</h1>
-
-        <p>Login to your client account.</p>
-
-        <div asp-validation-summary="ModelOnly"
-             class="login-error">
+        <div class="client-brand">
+            AI<span>Freelance.</span>
         </div>
 
-        <form asp-controller="Client"
-              asp-action="Login"
-              method="post">
-              <input type="hidden"
-              name="returnUrl"
-              value="@ViewData["ReturnUrl"]" />
+        <h1>Welcome Back!</h1>
 
-            <div class="login-group">
+        <p class="client-login-subtitle">
+            Sign in to your client account.
+        </p>
 
-                <label asp-for="Email">Email Address</label>
+       <form asp-controller="Client"
+      asp-action="Login"
+      method="post">
+
+    <input type="hidden"
+           name="returnUrl"
+           value="@ViewData["ReturnUrl"]" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="client-login-error">
+            </div>
+
+            <div class="client-login-group">
+
+                <label asp-for="Email">
+                    Email Address
+                </label>
 
                 <input asp-for="Email"
                        type="email"
                        placeholder="Enter your email"
-                       autocomplete="email" />
+                       autocomplete="username" />
 
                 <span asp-validation-for="Email"
-                      class="login-error">
+                      class="client-login-error">
                 </span>
 
             </div>
 
-            <div class="login-group">
+            <div class="client-login-group">
 
-                <label asp-for="Password">Password</label>
+                <label asp-for="Password">
+                    Password
+                </label>
 
                 <input asp-for="Password"
                        type="password"
@@ -136,12 +211,12 @@
                        autocomplete="current-password" />
 
                 <span asp-validation-for="Password"
-                      class="login-error">
+                      class="client-login-error">
                 </span>
 
             </div>
 
-            <div class="remember-row">
+            <div class="client-remember-row">
 
                 <input asp-for="RememberMe" />
 
@@ -151,19 +226,33 @@
 
             </div>
 
-            <button type="submit" class="login-button">
-                Login to Client Account
+            <button type="submit"
+                    class="client-login-button">
+
+                Sign In to Client Portal
+
             </button>
 
         </form>
 
-        <div class="login-footer">
+        <div class="client-login-footer">
+
             Don't have an account?
+
             <a asp-controller="Client"
                asp-action="Register">
                 Register Now
             </a>
+
         </div>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="client-back-home">
+
+            &larr; Back to Home
+
+        </a>
 
     </div>
 
