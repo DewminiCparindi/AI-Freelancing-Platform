@@ -1,9 +1,14 @@
+USE master;
+GO
+
 IF DB_ID('AIFreelanceDB') IS NULL
 BEGIN
     CREATE DATABASE AIFreelanceDB;
 END;
+GO
 
 USE AIFreelanceDB;
+GO
 
 CREATE TABLE Roles(
     RoleID INT IDENTITY(1,1) PRIMARY KEY,
