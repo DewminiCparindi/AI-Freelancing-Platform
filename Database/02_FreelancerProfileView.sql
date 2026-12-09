@@ -30,5 +30,5 @@ LEFT JOIN dbo.Freelancer_Skills fs
 LEFT JOIN dbo.Skills s
     ON fs.SkillID = s.SkillID
 
-WHERE u.RoleID = 1;
+WHERE u.RoleID = (SELECT RoleID FROM dbo.Roles WHERE RoleName = 'Freelancer');
 GO
