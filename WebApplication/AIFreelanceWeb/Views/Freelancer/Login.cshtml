@@ -4,103 +4,265 @@
     ViewData["Title"] = "Freelancer Login";
 }
 
-<div class="container py-5">
+<style>
+    .fl-login-page {
+        min-height: 78vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+    }
 
-    <div class="row justify-content-center">
+    .fl-login-card {
+        width: 100%;
+        max-width: 420px;
+        padding: 38px;
+        background: #151d2b;
+        border: 1px solid #2d3748;
+        border-radius: 18px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        box-sizing: border-box;
+    }
 
-        <div class="col-md-6 col-lg-5">
+    .fl-brand {
+        text-align: center;
+        font-size: 28px;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 25px;
+    }
 
-            <div class="card shadow border-0">
+        .fl-brand span {
+            color: #06b6d4;
+        }
 
-                <div class="card-body p-4">
+    .fl-title {
+        text-align: center;
+        color: #ffffff;
+        font-size: 26px;
+        margin-bottom: 10px;
+    }
 
-                    <h2 class="text-center mb-2">
-                        Welcome Back!
-                    </h2>
+    .fl-subtitle {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 14px;
+        margin-bottom: 30px;
+    }
 
-                    <p class="text-center text-muted mb-4">
-                        Login to your freelancer account.
-                    </p>
+    .fl-form-group {
+        margin-bottom: 20px;
+    }
 
-                    <form asp-controller="Freelancer"
-                          asp-action="Login"
-                          method="post">
+        .fl-form-group label {
+            display: block;
+            color: #e2e8f0;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
 
-                        <div asp-validation-summary="ModelOnly"
-                             class="text-danger mb-3">
-                        </div>
+    .fl-input {
+        width: 100%;
+        padding: 13px 14px;
+        background: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        color: #ffffff;
+        font-size: 14px;
+        box-sizing: border-box;
+        outline: none;
+        transition: 0.2s;
+    }
 
-                        <div class="mb-3">
+        .fl-input:focus {
+            border-color: #06b6d4;
+            box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.12);
+        }
 
-                            <label asp-for="Email"
-                                   class="form-label">
-                                Email Address
-                            </label>
+        .fl-input::placeholder {
+            color: #64748b;
+        }
 
-                            <input asp-for="Email"
-                                   class="form-control"
-                                   placeholder="Enter your email"
-                                   autocomplete="username" />
+    .fl-remember {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #cbd5e1;
+        font-size: 14px;
+        margin-bottom: 24px;
+    }
 
-                            <span asp-validation-for="Email"
-                                  class="text-danger">
-                            </span>
+        .fl-remember input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #0891b2;
+        }
 
-                        </div>
+    .fl-login-button {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        background: #0891b2;
+        color: white;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
 
-                        <div class="mb-3">
+        .fl-login-button:hover {
+            background: #0e7490;
+        }
 
-                            <label asp-for="Password"
-                                   class="form-label">
-                                Password
-                            </label>
+    .fl-divider {
+        height: 1px;
+        background: #334155;
+        margin: 26px 0;
+    }
 
-                            <input asp-for="Password"
-                                   class="form-control"
-                                   placeholder="Enter your password"
-                                   autocomplete="current-password" />
+    .fl-register {
+        text-align: center;
+        color: #94a3b8;
+        font-size: 14px;
+        line-height: 1.8;
+    }
 
-                            <span asp-validation-for="Password"
-                                  class="text-danger">
-                            </span>
+        .fl-register a {
+            color: #22d3ee;
+            text-decoration: none;
+            font-weight: 600;
+        }
 
-                        </div>
+            .fl-register a:hover {
+                text-decoration: underline;
+            }
 
-                        <div class="mb-3 form-check">
+    .fl-back {
+        display: block;
+        text-align: center;
+        margin-top: 22px;
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 14px;
+    }
 
-                            <input asp-for="RememberMe"
-                                   class="form-check-input" />
+        .fl-back:hover {
+            color: #22d3ee;
+        }
 
-                            <label asp-for="RememberMe"
-                                   class="form-check-label">
-                                Remember Me
-                            </label>
+    .fl-error {
+        color: #fca5a5;
+        font-size: 13px;
+        margin-bottom: 15px;
+    }
 
-                        </div>
+        .fl-error ul {
+            padding-left: 18px;
+        }
 
-                        <button type="submit"
-                                class="btn btn-primary w-100">
-                            Login
-                        </button>
+    .fl-field-error {
+        display: block;
+        color: #fca5a5;
+        font-size: 12px;
+        margin-top: 5px;
+    }
+</style>
 
-                    </form>
+<div class="fl-login-page">
 
-                    <hr />
+    <div class="fl-login-card">
 
-                    <p class="text-center">
-                        Don't have an account?
+        <div class="fl-brand">
+            AI<span>Freelance.</span>
+        </div>
 
-                        <a asp-controller="Freelancer"
-                           asp-action="Register">
-                            Register Now
-                        </a>
-                    </p>
+        <h2 class="fl-title">
+            Welcome Back!
+        </h2>
 
-                </div>
+        <p class="fl-subtitle">
+            Sign in to your freelancer account.
+        </p>
+
+        <form asp-controller="Freelancer"
+              asp-action="Login"
+              method="post">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="fl-error">
+            </div>
+
+            <div class="fl-form-group">
+
+                <label asp-for="Email">
+                    Email Address
+                </label>
+
+                <input asp-for="Email"
+                       class="fl-input"
+                       placeholder="Enter your email address"
+                       autocomplete="username" />
+
+                <span asp-validation-for="Email"
+                      class="fl-field-error">
+                </span>
 
             </div>
 
+            <div class="fl-form-group">
+
+                <label asp-for="Password">
+                    Password
+                </label>
+
+                <input asp-for="Password"
+                       type="password"
+                       class="fl-input"
+                       placeholder="Enter your password"
+                       autocomplete="current-password" />
+
+                <span asp-validation-for="Password"
+                      class="fl-field-error">
+                </span>
+
+            </div>
+
+            <div class="fl-remember">
+
+                <input asp-for="RememberMe" />
+
+                <label asp-for="RememberMe">
+                    Remember Me
+                </label>
+
+            </div>
+
+            <button type="submit"
+                    class="fl-login-button">
+                Sign In to Freelancer Portal
+            </button>
+
+        </form>
+
+        <div class="fl-divider"></div>
+
+        <div class="fl-register">
+
+            Don't have an account?
+
+            <a asp-controller="Freelancer"
+               asp-action="Register">
+                Register Now
+            </a>
+
         </div>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="fl-back">
+            ← Back to Home
+        </a>
 
     </div>
 
