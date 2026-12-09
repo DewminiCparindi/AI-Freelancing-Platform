@@ -2,40 +2,226 @@
     ViewData["Title"] = "Home";
 }
 
-<section style="text-align:center; padding:80px 20px;">
+<style>
+    .home-container {
+        max-width: 1150px;
+        margin: auto;
+        padding: 75px 20px;
+        text-align: center;
+    }
 
-    <h1>Welcome to AI Freelance</h1>
+    .platform-label {
+        display: inline-block;
+        background: rgba(6, 182, 212, 0.12);
+        color: #22d3ee;
+        padding: 8px 20px;
+        border-radius: 30px;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
 
-    <p>AI Projects and Services Freelancing Platform</p>
+    .hero-title {
+        font-size: clamp(32px, 5vw, 48px);
+        font-weight: 800;
+        color: #f8fafc;
+        margin-bottom: 18px;
+    }
 
-    <p>Connect with AI professionals and discover new opportunities.</p>
+        .hero-title span {
+            color: #06b6d4;
+        }
 
-    <a asp-controller="Freelancer"
-       asp-action="Login">
-        Freelancer Login
-    </a>
+    .hero-description {
+        color: #94a3b8;
+        font-size: 17px;
+        max-width: 650px;
+        margin: 0 auto 45px;
+        line-height: 1.8;
+    }
 
-    &nbsp; | &nbsp;
+    .role-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 24px;
+    }
 
-    <a asp-controller="Freelancer"
-       asp-action="Register">
-        Freelancer Registration
-    </a>
+    .role-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 16px;
+        padding: 35px 25px;
+        transition: 0.3s;
+        display: flex;
+        flex-direction: column;
+    }
 
-    <div class="mt-4 d-flex justify-content-center gap-3 flex-wrap">
+        .role-card:hover {
+            transform: translateY(-5px);
+            border-color: #06b6d4;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
 
-        <a asp-controller="Client"
-           asp-action="Login"
-           class="btn btn-primary">
-            Client Login
-        </a>
+    .role-icon {
+        font-size: 42px;
+        margin-bottom: 18px;
+    }
 
-        <a asp-controller="Client"
-           asp-action="Register"
-           class="btn btn-outline-info">
-            Client Registration
-        </a>
+    .role-card h2 {
+        color: #f8fafc;
+        font-size: 24px;
+        margin-bottom: 14px;
+    }
+
+    .role-card p {
+        color: #94a3b8;
+        font-size: 15px;
+        line-height: 1.7;
+        margin-bottom: 25px;
+        flex-grow: 1;
+    }
+
+    .portal-button {
+        display: block;
+        padding: 12px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        margin-top: 10px;
+        transition: 0.2s;
+    }
+
+    .portal-primary {
+        background: #0891b2;
+        color: white !important;
+    }
+
+        .portal-primary:hover {
+            background: #0e7490;
+            text-decoration: none;
+        }
+
+    .portal-secondary {
+        border: 1px solid #475569;
+        color: #e2e8f0 !important;
+    }
+
+        .portal-secondary:hover {
+            background: #334155;
+            text-decoration: none;
+        }
+
+    .admin-button {
+        background: #334155;
+        color: white !important;
+    }
+
+        .admin-button:hover {
+            background: #475569;
+            text-decoration: none;
+        }
+
+    .platform-footer {
+        color: #94a3b8;
+        font-size: 14px;
+        margin-top: 45px;
+    }
+</style>
+
+<section class="home-container">
+
+    <div class="platform-label">
+        AI Projects &amp; Services Platform
+    </div>
+
+    <h1 class="hero-title">
+        Welcome to <span>AI Freelance.</span>
+    </h1>
+
+    <p class="hero-description">
+        Connect with AI professionals, discover exciting
+        projects and collaborate through one unified
+        freelancing platform.
+    </p>
+
+    <div class="role-grid">
+
+        <!-- Freelancer Portal -->
+        <div class="role-card">
+
+            <div class="role-icon">💻</div>
+
+            <h2>Freelancers</h2>
+
+            <p>
+                Showcase your AI skills, discover projects
+                and connect with potential clients.
+            </p>
+
+            <a asp-controller="Freelancer"
+               asp-action="Login"
+               class="portal-button portal-primary">
+                Freelancer Login
+            </a>
+
+            <a asp-controller="Freelancer"
+               asp-action="Register"
+               class="portal-button portal-secondary">
+                Create Freelancer Account
+            </a>
+
+        </div>
+
+        <!-- Client Portal -->
+        <div class="role-card">
+
+            <div class="role-icon">💼</div>
+
+            <h2>Clients</h2>
+
+            <p>
+                Publish AI projects, find skilled
+                freelancers and manage collaborations.
+            </p>
+
+            <a asp-controller="Client"
+               asp-action="Login"
+               class="portal-button portal-primary">
+                Client Login
+            </a>
+
+            <a asp-controller="Client"
+               asp-action="Register"
+               class="portal-button portal-secondary">
+                Create Client Account
+            </a>
+
+        </div>
+
+        <!-- Administrator Portal -->
+        <div class="role-card">
+
+            <div class="role-icon">🛡️</div>
+
+            <h2>Administrators</h2>
+
+            <p>
+                Monitor platform activities, manage users,
+                resolve complaints and access reports
+                and analytics.
+            </p>
+
+            <a asp-controller="Admin"
+               asp-action="Login"
+               class="portal-button admin-button">
+                Admin Login
+            </a>
+
+        </div>
 
     </div>
+
+    <p class="platform-footer">
+        Connecting AI talent with real-world opportunities.
+    </p>
 
 </section>
