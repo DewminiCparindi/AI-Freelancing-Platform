@@ -12,9 +12,6 @@ GO
 SET XACT_ABORT ON;
 
 BEGIN TRANSACTION;
--- Create temporary roles
-INSERT INTO dbo.Roles (RoleName)
-VALUES ('Client'), ('Freelancer');
 
 DECLARE @ClientRoleID INT;
 DECLARE @FreelancerRoleID INT;
